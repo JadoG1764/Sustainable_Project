@@ -14,3 +14,5 @@ secrets.env
 
 # Python virtual environment
 .venv/
+
+.vscode/
