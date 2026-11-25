@@ -58,3 +58,33 @@ adapted state-specific function. Alternatively, the annual **kg** masses can fee
 FABRIC's pollutant characterization step directly. Do not multiply those masses
 by energy a second time. This script prepares inputs; it does not run FABRIC or
 calculate the OBI score.
+
+## Run FABRIC operational biodiversity calculations
+
+```sh
+python scripts/run_fabric_obi.py
+```
+
+This reads `data/processed/fabric_state_inputs.csv` and runs the unmodified
+`calculate_operational_impacts` and `midpoint_to_endpoint` functions from the
+bundled `data/raw/fabric/FABRIC-master.zip`. Only those functions and the constants
+and characterization factors they require are loaded, avoiding unrelated HDD
+regression and hardware data processing during upstream module import.
+
+The adapter supplies each state's rates to the upstream US-factor lookup. It
+fills every year slot with that state's rates to avoid the upstream year-index
+ambiguity. The function's linear power path represents the aggregate facility
+at 100,000,000 W and 70% load for exactly one year; it does not specify a hardware
+inventory. The upstream freshwater ecotoxicity contribution is zero for operations.
+
+Output: `data/processed/fabric_state_biodiversity.csv`, with exactly these columns:
+
+- `US State`: state abbreviation (50 states plus DC).
+- `OBI`: summed acidification, eutrophication and freshwater ecotoxicity endpoints,
+  in **species·yr for one facility operating year**, using 613,200 MWh per year.
+  These are absolute impacts, not normalized suitability scores.
+
+An adjacent `.metadata.json` records source hashes, units, and limitations,
+including the draft 2021 NH₃ proxy and SO₂-to-SOx mapping. Use `--input`,
+`--fabric-archive`, and `--output` to override the default paths. No additional
+dependencies are needed for this step beyond Python's standard library.
