@@ -24,3 +24,37 @@ The following is a repository for CS 4962 (Sustainable Computing) final project.
 
 These assumptions supersede the earlier zone-level OBI plan in
 `docs/REQUIREMENTS.md` for this initial state-level implementation.
+
+## Prepare state emissions for FABRIC
+
+Install `requirements.txt`, place both workbooks in `data/raw/egrid/`, then run:
+
+```sh
+python scripts/prepare_fabric_inputs.py
+```
+
+Use `--data-dir /path/to/data` to select a different data directory. The script
+writes `data/processed/fabric_state_inputs.csv` with three pollutant rows for each
+of the 50 states and DC. Alaska and Hawaii are retained for completeness; a CONUS
+map should omit them. Puerto Rico is excluded. Raw and processed data remain
+outside Git.
+
+Each row records the source workbook, sheet, field code, year, facility assumptions,
+original rate in lb/MWh, converted rate in g/kWh, and estimated annual mass in kg:
+
+```text
+annual emissions (kg) = rate (lb/MWh) × 613,200 MWh × 0.45359237 kg/lb
+rate (g/kWh) = rate (lb/MWh) × 0.45359237
+```
+
+SO₂ is explicitly mapped to FABRIC's `SOx` key as a proxy. The NH₃ source warning
+is printed and retained on every NH₃ row, including its actual 2021 source year.
+Missing, negative, nonnumeric, or duplicate state rates cause an error rather than
+being silently replaced with zero.
+
+The bundled FABRIC operational function expects rates in **g/kWh** and multiplies
+by energy itself. These rates and the **613,200,000 kWh** annual energy can feed an
+adapted state-specific function. Alternatively, the annual **kg** masses can feed
+FABRIC's pollutant characterization step directly. Do not multiply those masses
+by energy a second time. This script prepares inputs; it does not run FABRIC or
+calculate the OBI score.
