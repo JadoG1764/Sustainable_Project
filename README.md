@@ -126,3 +126,85 @@ Puerto Rico is excluded. Raw and processed data are ignored by Git.
 - OBI covers electricity-related pollution, excluding hardware and site habitat
   impacts. FABRIC assumes zero operational freshwater ecotoxicity and uses
   characterization factors that do not capture local ecosystem sensitivity.
+
+## County water stress
+
+`scripts/water_stress.py` calculates **50% site AWARE-US factor + 50% grid factor**
+for a CONUS county. Lower values indicate less water stress; this is not a
+normalized suitability score or a datacenter water footprint.
+
+### Inputs
+
+Provide a **five-digit 2020 county FIPS code**, preserving leading zeros, or a
+**county name and two-letter state abbreviation**, as with carbon intensity.
+Use FIPS or the full Census label for ambiguous county equivalents.
+
+These local files are required and are ignored by Git:
+
+```text
+data/processed/aware_us_county_filled.csv
+data/raw/eia_cooling_water/Cooling_Boiler_Generator_Data_Summary_2023.xlsx
+data/raw/egrid/egrid2023_data_rev2.xlsx
+data/raw/electricitymaps/power_breakdown_2023_yearly.json
+data/raw/zones/geo.generated.json
+data/raw/counties/cb_2020_us_county_500k.zip
+```
+
+The EIA **Summary** sheet supplies monthly consumption per cooling system;
+generator-level Detail rows are not added, which would double-count shared systems.
+eGRID connects cooling plants to county factors and balancing authorities.
+
+### Run
+
+With `uv` and `.venv` set up as above, run from the repository root:
+
+```sh
+uv pip install --python .venv/bin/python openpyxl==3.1.5
+.venv/bin/python scripts/water_stress.py 49035
+.venv/bin/python scripts/water_stress.py "Salt Lake County" --state UT --json
+```
+
+Use `--data-dir /path/to/data` for another data folder or `--counties` for county
+boundaries matching the AWARE-US identifiers. Run tests with:
+
+```sh
+.venv/bin/python -m unittest discover -s tests
+```
+
+### Outputs
+
+The default output is one **AWARE-US factor**. `--json` includes the site and grid
+components, county, zone, 2023 electricity/cooling reference year, source paths,
+water retained after exports, and existing AWARE-US fill methods. No file is
+created. Warnings go to stderr; invalid or incomplete inputs exit with code 2
+without printing a score.
+
+Grid stress weights plant-county factors by **water consumption**, not withdrawal
+or generation. Direct imports use each source zone's reported cooling consumption
+per unit of electricity production. Exports remove a proportional share of water
+from all sources; this reduces retained water but leaves its weighted factor
+unchanged. Imports are traced one hop only.
+
+### Limitations
+
+- **The supplied files currently cannot produce a complete score:** 15 EIA plant
+  codes are absent from eGRID. The script reports these codes and stops because
+  their grid assignments are unknown. Missing consumption values, duplicate EIA
+  system/month rows, and Canadian imports without source data are additional gaps;
+  repairing the plant crosswalk alone does not guarantee a result.
+- County centroids must lie inside the county and exactly one zone. There is no
+  nearest-zone, alternate-point, or overlapping-zone substitution. Plant grid
+  membership uses exact eGRID balancing-authority codes matched to zone suffixes;
+  it does not trace individual electricity contracts.
+- AWARE-US uses **2020 county identifiers**, including older Connecticut counties.
+  Its existing neighbor-filled factors are retained, flagged in JSON, and trigger
+  a warning. The script performs no new filling or geographic substitution.
+- Only reported thermoelectric cooling consumption is included, using the EIA
+  total volume field without separating water types. Unreported plants, other
+  electricity water uses, and hydropower reservoir evaporation are not modeled.
+  Every included cooling system must have 12 valid monthly records; partial-year
+  systems are rejected rather than annualized. Zero total water weights are
+  undefined and cause an error.
+- Annual source averages and proportional exports approximate the supplied grid
+  mix. The fixed 50/50 blend expresses equal importance of site and grid stress,
+  not their shares of a datacenter's actual water consumption.
