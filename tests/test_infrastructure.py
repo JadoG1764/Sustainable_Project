@@ -40,8 +40,8 @@ class InfrastructureTests(unittest.TestCase):
         self.county_path = self.data / 'counties.geojson'
         self.counties.to_file(self.county_path, driver='GeoJSON')
 
-    def write_page(self, features, name='lines_00000.geojson', **overrides):
-        payload = {'type': 'FeatureCollection', 'features': features,
+    def write_page(self, rows, name='lines_00000.geojson', **overrides):
+        payload = {'type': 'FeatureCollection', 'features': rows,
                    'crs': {'type': 'name', 'properties': {'name': 'EPSG:4326'}}}
         payload.update(overrides)
         (self.pages / name).write_text(json.dumps(payload))
