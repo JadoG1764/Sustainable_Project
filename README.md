@@ -69,67 +69,60 @@ No output file is created. Imports are already accounted for in the source value
 - Values apply to **2023** and the supplied boundary files. County identifiers must
   match the chosen boundary vintage; 2020 and 2023 Connecticut identifiers differ.
 
-## Prepare state emissions for FABRIC
+## State biodiversity impact (FABRIC)
 
-Install `requirements.txt` and place `egrid2023_data_rev2.xlsx` and
-`egrid2021-draft-nh3-emissions.xlsx` in `data/raw/egrid/`, then run:
+Use this script to calculate the **Operational Biodiversity Index (OBI)** for a **100 MW datacenter
+at 70% average load**: 70 MW × 8,760 h = **613,200 MWh per year**. This represents
+total facility consumption; no additional PUE multiplier is applied.
 
-```sh
-python scripts/prepare_fabric_inputs.py
-```
+### Inputs
 
-Use `--data-dir /path/to/data` to select a different data directory. The script
-writes `data/processed/fabric_state_inputs.csv` with three pollutant rows for each
-of the 50 states and DC. Alaska and Hawaii are retained for completeness; a CONUS
-map should omit them. Puerto Rico is excluded. Raw and processed data remain
-outside Git.
-
-Each row records the source workbook, sheet, field code, year, facility assumptions,
-original rate in lb/MWh, converted rate in g/kWh, and estimated annual mass in kg:
+These local files are required and are not included in Git:
 
 ```text
-annual emissions (kg) = rate (lb/MWh) × 613,200 MWh × 0.45359237 kg/lb
-rate (g/kWh) = rate (lb/MWh) × 0.45359237
+data/raw/egrid/egrid2023_data_rev2.xlsx
+data/raw/egrid/egrid2021-draft-nh3-emissions.xlsx
+data/raw/fabric/FABRIC-master.zip
 ```
 
-SO₂ is explicitly mapped to FABRIC's `SOx` key as a proxy. The NH₃ source warning
-is printed and retained on every NH₃ row, including its actual 2021 source year.
-Missing, negative, nonnumeric, or duplicate state rates cause an error rather than
-being silently replaced with zero.
+The scripts use state-level NOx, SO₂ and NH₃ electricity emission rates and the
+bundled FABRIC operational functions and characterization factors.
 
-The bundled FABRIC operational function expects rates in **g/kWh** and multiplies
-by energy itself. These rates and the **613,200,000 kWh** annual energy can feed an
-adapted state-specific function. Alternatively, the annual **kg** masses can feed
-FABRIC's pollutant characterization step directly. Do not multiply those masses
-by energy a second time. This script prepares inputs; it does not run FABRIC or
-calculate the OBI score.
+### Run
 
-## Run FABRIC operational biodiversity calculations
+With `uv` and `.venv` set up as above, run from the repository root:
 
 ```sh
-python scripts/run_fabric_obi.py
+uv pip install --python .venv/bin/python openpyxl==3.1.5
+.venv/bin/python scripts/prepare_fabric_inputs.py
+.venv/bin/python scripts/run_fabric_obi.py
 ```
 
-This reads `data/processed/fabric_state_inputs.csv` and runs the unmodified
-`calculate_operational_impacts` and `midpoint_to_endpoint` functions from the
-bundled `data/raw/fabric/FABRIC-master.zip`. Only those functions and the constants
-and characterization factors they require are loaded, avoiding unrelated HDD
-regression and hardware data processing during upstream module import.
+The first script prepares pollutant rates and annual masses; the second calculates
+OBI. Use `--data-dir` on the first script or `--input`, `--fabric-archive` and
+`--output` on the second to override default paths.
 
-The adapter supplies each state's rates to the upstream US-factor lookup. It
-fills every year slot with that state's rates to avoid the upstream year-index
-ambiguity. The function's linear power path represents the aggregate facility
-at 100,000,000 W and 70% load for exactly one year; it does not specify a hardware
-inventory. The upstream freshwater ecotoxicity contribution is zero for operations.
+### Outputs
 
-Output: `data/processed/fabric_state_biodiversity.csv`, with exactly these columns:
+- `data/processed/fabric_state_inputs.csv`: pollutant rates in lb/MWh and g/kWh,
+  annual emissions in kg, facility assumptions and source details.
+- `data/processed/fabric_state_biodiversity.csv`: `US State` and `OBI`, with one row
+  per state plus DC. OBI is in **species·yr for one facility operating year**;
+  lower means less modeled damage. Values are not normalized suitability scores.
+- `data/processed/fabric_state_biodiversity.metadata.json`: source hashes, units
+  and limitations.
 
-- `US State`: state abbreviation (50 states plus DC).
-- `OBI`: summed acidification, eutrophication and freshwater ecotoxicity endpoints,
-  in **species·yr for one facility operating year**, using 613,200 MWh per year.
-  These are absolute impacts, not normalized suitability scores.
+Outputs cover all 50 states and DC; omit Alaska and Hawaii for CONUS mapping.
+Puerto Rico is excluded. Raw and processed data are ignored by Git.
 
-An adjacent `.metadata.json` records source hashes, units, and limitations,
-including the draft 2021 NH₃ proxy and SO₂-to-SOx mapping. Use `--input`,
-`--fabric-archive`, and `--output` to override the default paths. No additional
-dependencies are needed for this step beyond Python's standard library.
+### Limitations
+
+- NOx and SO₂ rates are from **2023**; NH₃ uses a **draft 2021 proxy** whose
+  descriptive headers say NH₃ but field codes say PM2.5. This uncertainty is
+  flagged in the outputs.
+- SO₂ is used as a proxy for FABRIC's SOx input.
+- State generation averages do not account for interstate electricity trade or
+  differences between locations within a state.
+- OBI covers electricity-related pollution, excluding hardware and site habitat
+  impacts. FABRIC assumes zero operational freshwater ecotoxicity and uses
+  characterization factors that do not capture local ecosystem sensitivity.
