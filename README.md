@@ -154,18 +154,63 @@ The EIA **Summary** sheet supplies monthly consumption per cooling system;
 generator-level Detail rows are not added, which would double-count shared systems.
 eGRID connects cooling plants to county factors and balancing authorities.
 
+`lookups/ferc_plant_counties.csv` is included in Git and locates the 15 cooling
+plants absent from eGRID. County and state names come from the **first result row**
+of each Plant Code search in the [FERC EIA lookup](https://mbrweb.ferc.gov/SearchlkpEIA/Index),
+retrieved November 28, 2026. County FIPS were matched to the supplied AWARE-US
+county names. Each row records the FERC EIA result ID, source URL and retrieval date.
+The optional `balancing_authority` column supplies explicit assignments for missing
+eGRID plants, with source references retained in the mapping:
+
+| Plant codes | Assigned BA | Source |
+|---|---|---|
+| 57901, 62115 | `CISO` | FERC physical and telemetered BA fields |
+| 58557, 59338 | `SRP` | [2023 EIA-860 plant data](https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip), `2___Plant_Y2023.xlsx`, `Plant` sheet |
+| 59784 | `TEPC` | 2023 EIA-860 plant data, balancing-authority field |
+
+The EIA-860 plant workbook used for verification is saved locally at
+`data/raw/eia860/2___Plant_Y2023.xlsx`; it is not required at runtime. For plant
+59784, the 2023 EIA file lists SRP as operator and TEPC as balancing authority.
+The calculation uses TEPC; operator and balancing authority are separate fields.
+
 ### Run
 
 With `uv` and `.venv` set up as above, run from the repository root:
 
 ```sh
 uv pip install --python .venv/bin/python openpyxl==3.1.5
+```
+
+Example: look up water stress for **Salt Lake County, Utah** (FIPS `49035`):
+
+```sh
 .venv/bin/python scripts/water_stress.py 49035
+```
+
+Alternatively, use the county name and request detailed JSON:
+
+```sh
 .venv/bin/python scripts/water_stress.py "Salt Lake County" --state UT --json
 ```
 
+To exclude plants whose county/grid assignment or EIA consumption is missing:
+
+```sh
+.venv/bin/python scripts/water_stress.py 49035 --allow-unresolved true --json
+```
+
+`--allow-unresolved` accepts `true` or `false` (case-insensitive), defaulting to
+`false`. When enabled, unresolved plants are omitted from the calculation and
+listed in a stderr warning and JSON's `ignored_unresolved_plant_codes`. The result
+excludes their water consumption. A missing consumption value or missing monthly
+record excludes the **entire plant**, including all of its cooling systems, rather
+than using a partial annual total. Missing electricity-source data, malformed or
+negative consumption values, duplicate records, and zero total water weights still
+fail.
+
 Use `--data-dir /path/to/data` for another data folder or `--counties` for county
-boundaries matching the AWARE-US identifiers. Run tests with:
+boundaries matching the AWARE-US identifiers. Use `--plant-counties` to supply a
+different verified plant/county mapping. Run tests with:
 
 ```sh
 .venv/bin/python -m unittest discover -s tests
@@ -187,11 +232,19 @@ unchanged. Imports are traced one hop only.
 
 ### Limitations
 
-- **The supplied files currently cannot produce a complete score:** 15 EIA plant
-  codes are absent from eGRID. The script reports these codes and stops because
-  their grid assignments are unknown. Missing consumption values, duplicate EIA
-  system/month rows, and Canadian imports without source data are additional gaps;
-  repairing the plant crosswalk alone does not guarantee a result.
+- By default, a plant missing from eGRID with an explicit balancing-authority assignment is
+  included in that grid's water calculation using its mapped county factor.
+  Plants without an explicit assignment block a lookup only when their county overlaps
+  the local grid zone or a direct import zone. Unrelated missing plants are
+  excluded. County overlap is a conservative relevance screen, not a verified
+  plant grid assignment: every intersecting zone is considered for counties that
+  span zones. These plants still cannot be included in a related grid's score
+  without balancing-authority data. Known plants with unmapped balancing
+  authorities use the same screen. Missing county mappings or zone coverage fail
+  explicitly because relevance cannot be established.
+- Missing consumption values cause an error by default; `--allow-unresolved true`
+  omits the affected plants. Duplicate EIA system/month rows and Canadian imports
+  without source data still cause errors when required for a lookup.
 - County centroids must lie inside the county and exactly one zone. There is no
   nearest-zone, alternate-point, or overlapping-zone substitution. Plant grid
   membership uses exact eGRID balancing-authority codes matched to zone suffixes;
@@ -203,7 +256,8 @@ unchanged. Imports are traced one hop only.
   total volume field without separating water types. Unreported plants, other
   electricity water uses, and hydropower reservoir evaporation are not modeled.
   Every included cooling system must have 12 valid monthly records; partial-year
-  systems are rejected rather than annualized. Zero total water weights are
+  systems are rejected by default or omitted with `--allow-unresolved true`, never
+  annualized. Zero total water weights are
   undefined and cause an error.
 - Annual source averages and proportional exports approximate the supplied grid
   mix. The fixed 50/50 blend expresses equal importance of site and grid stress,

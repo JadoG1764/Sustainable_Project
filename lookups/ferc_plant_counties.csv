@@ -1,0 +1,16 @@
+plant_code,state,county,county_fips,ferc_eia_id,source_url,retrieved_on,balancing_authority,ba_source_url,ba_record_id,ba_note
+1393,LA,Calcasieu,22019,3305,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+7512,TX,Bexar,48029,11595,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+10789,TX,Orange,48361,1991,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+55098,TX,Hidalgo,48215,11114,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+55545,TX,Hidalgo,48215,11535,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+56565,LA,Caddo,22017,16500,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+57664,NY,Queens,36081,17097,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+57901,CA,Los Angeles,06037,18442,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,CISO,https://mbrweb.ferc.gov/MBR_EntitiesToGenassets/GetEntitiesToGenassets,48,FERC physical and telemetered BA both CISO; relationship starts 2011-08-05
+58215,NC,Wayne,37191,18191,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+58557,AZ,Maricopa,04013,13669,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,SRP,https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip,2___Plant_Y2023.xlsx / Plant / Plant Code 58557,2023 EIA-860 explicitly reports Salt River Project (SRP) as balancing authority
+58697,NC,New Hanover,37129,18632,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,
+59338,AZ,Maricopa,04013,13534,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,SRP,https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip,2___Plant_Y2023.xlsx / Plant / Plant Code 59338,2023 EIA-860 explicitly reports Salt River Project (SRP) as balancing authority
+59784,AZ,Maricopa,04013,13594,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,TEPC,https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip,2___Plant_Y2023.xlsx / Plant / Plant Code 59784,2023 EIA-860 explicitly reports Tucson Electric Power Company (TEPC) as balancing authority; Salt River Project is the operator
+62115,CA,Los Angeles,06037,25347,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,CISO,https://mbrweb.ferc.gov/MBR_EntitiesToGenassets/GetEntitiesToGenassets,1173,FERC physical and telemetered BA both CISO; relationship starts 2020-02-01
+62116,CA,Orange,06059,25350,https://mbrweb.ferc.gov/SearchlkpEIA/Index,2026-11-28,,,,

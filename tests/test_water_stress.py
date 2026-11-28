@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 import geopandas as gpd
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from shapely.geometry import box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -156,18 +156,62 @@ class WaterStressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ws.site_zone(county.iloc[0], county.crs, zones)
 
+    def test_unresolved_plants_only_block_local_or_import_zone_counties(self):
+        counties = gpd.GeoDataFrame({"GEOID": ["49035", "49049", "06037"]},
+            geometry=[box(1, 1, 9, 9), box(21, 1, 29, 9), box(41, 1, 49, 9)], crs=5070)
+        zones = gpd.GeoDataFrame(index=["local", "import", "remote"],
+            geometry=[box(0, 0, 10, 10), box(20, 0, 30, 10), box(40, 0, 50, 10)], crs=5070)
+        needed = {"local", "import"}
+        ws.check_unresolved_plants({3: "06037"}, needed, counties, zones)
+        for code, fips in [(4, "49035"), (5, "49049")]:
+            with self.subTest(code=code), self.assertRaisesRegex(ValueError, str(code)):
+                ws.check_unresolved_plants({3: "06037", code: fips}, needed, counties, zones)
+        # A county crossing zones must not be assigned only by its centroid.
+        counties.loc[2, "geometry"] = box(29, 1, 49, 9)
+        with self.assertRaisesRegex(ValueError, "import"):
+            ws.check_unresolved_plants({3: "06037"}, needed, counties, zones)
+        for fips in ["99999", None]:
+            with self.subTest(fips=fips), self.assertRaisesRegex(ValueError, "relevance unknown"):
+                ws.check_unresolved_plants({3: fips}, needed, counties, zones)
+        counties.loc[2, "geometry"] = box(100, 0, 110, 10)
+        with self.assertRaisesRegex(ValueError, "no zone coverage"):
+            ws.check_unresolved_plants({3: "06037"}, needed, counties, zones)
+
+    def test_packaged_ferc_mapping_has_all_requested_codes_and_leading_zeros(self):
+        mapping = ws.load_plant_counties(ws.DEFAULT_PLANT_COUNTIES)
+        self.assertEqual(set(mapping.index), {1393, 7512, 10789, 55098, 55545, 56565,
+            57664, 57901, 58215, 58557, 58697, 59338, 59784, 62115, 62116})
+        self.assertEqual(mapping.loc[57901, "county_fips"], "06037")
+        self.assertEqual(mapping.loc[1393, "county"], "Calcasieu")
+        self.assertEqual(mapping.loc[59784, "balancing_authority"], "TEPC")
+        self.assertIn("eia8602023.zip", mapping.loc[59784, "ba_source_url"])
+        for code in [57901, 62115]:
+            self.assertEqual(mapping.loc[code, "balancing_authority"], "CISO")
+        for code in [58557, 59338]:
+            self.assertEqual(mapping.loc[code, "balancing_authority"], "SRP")
+            self.assertIn("eia8602023.zip", mapping.loc[code, "ba_source_url"])
+        path = self.data / "mapping.csv"
+        for text in ["plant_code,state,county,county_fips\n1,UT,Utah,49049\n1,UT,Utah,49049\n",
+                     "plant_code,state,county,county_fips\n1,CA,Utah,49049\n"]:
+            path.write_text(text)
+            with self.assertRaises(ValueError):
+                ws.load_plant_counties(path)
+
     def test_cli_numeric_json_and_errors_with_complete_synthetic_sources(self):
         counties = self.data / "raw/counties/cb_2020_us_county_500k.zip"
         counties.parent.mkdir(parents=True)
         # GeoJSON can be supplied explicitly; no generated ZIP is necessary.
         counties = counties.with_suffix(".geojson")
-        gpd.GeoDataFrame({"GEOID": ["49035"], "STATEFP": ["49"],
-                          "NAME": ["Salt Lake"], "NAMELSAD": ["Salt Lake County"]},
-                         geometry=[box(-112, 40, -111, 41)], crs=4326).to_file(counties)
+        gpd.GeoDataFrame({"GEOID": ["49035", "49051"], "STATEFP": ["49", "49"],
+                          "NAME": ["Salt Lake", "Remote"],
+                          "NAMELSAD": ["Salt Lake County", "Remote County"]},
+                         geometry=[box(-112, 40, -111, 41), box(-109, 40, -108, 41)], crs=4326).to_file(counties)
         zones = self.data / "raw/zones/geo.generated.json"
         zones.parent.mkdir(parents=True)
         zones.write_text(json.dumps({"zoneToGeometryFeatures": {"US-TEST-A": [
             {"type": "Feature", "properties": {}, "geometry": box(-113, 39, -110, 42).__geo_interface__}
+        ], "US-TEST-B": [
+            {"type": "Feature", "properties": {}, "geometry": box(-109.5, 39, -107, 42).__geo_interface__}
         ]}}))
         power = self.data / "raw/electricitymaps/power_breakdown_2023_yearly.json"
         power.parent.mkdir(parents=True)
@@ -211,7 +255,99 @@ class WaterStressTests(unittest.TestCase):
         errors = StringIO()
         with redirect_stdout(StringIO()), redirect_stderr(errors), self.assertRaises(SystemExit):
             ws.main(args)
-        self.assertIn("EIA plants missing from eGRID: [3]", errors.getvalue())
+        self.assertIn("Unmapped EIA plant counties: [3]", errors.getvalue())
+        for extra in [["--allow-unresolved", "false"], ["--allow-unresolved", "maybe"],
+                      ["--allow-unresolved"]]:
+            with self.subTest(extra=extra), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                ws.main(args + extra)
+        output, errors = StringIO(), StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            self.assertEqual(ws.main(args + ["--allow-unresolved", "true", "--json"]), 0)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["water_stress"], 5)
+        self.assertTrue(result["allow_unresolved"])
+        self.assertEqual(result["ignored_unresolved_plant_codes"], [3])
+        self.assertIn("ignoring unresolved plants [3]", errors.getvalue())
+        mapping = self.data / "plant_counties.csv"
+        mapping.write_text("plant_code,state,county,county_fips\n3,UT,Remote,49051\n")
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args + ["--plant-counties", str(mapping)]), 0)
+        mapping.write_text("plant_code,state,county,county_fips\n3,UT,Salt Lake,49035\n")
+        errors = StringIO()
+        with redirect_stdout(StringIO()), redirect_stderr(errors), self.assertRaises(SystemExit):
+            ws.main(args + ["--plant-counties", str(mapping)])
+        self.assertIn("3 (county 49035; zones US-TEST-A)", errors.getvalue())
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args + ["--plant-counties", str(mapping),
+                                             "--allow-unresolved", "true"]), 0)
+        mapping.write_text("plant_code,state,county,county_fips,balancing_authority\n3,UT,Salt Lake,49035,A\n")
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args + ["--plant-counties", str(mapping), "--json"]), 0)
+        # Include the assigned plant's 12 MG at CF 2, alongside 12 MG at CF 2
+        # and 36 MG at CF 10: grid CF = 6.8 and combined CF = 4.4.
+        self.assertAlmostEqual(json.loads(output.getvalue())["water_stress"], 4.4)
+        mapping.write_text("plant_code,state,county,county_fips,balancing_authority\n3,UT,Salt Lake,49035,INVALID\n")
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            ws.main(args + ["--plant-counties", str(mapping)])
+        payload = json.loads(power.read_text())
+        payload["US-TEST-B"] = {**payload["US-TEST-A"], "zone": "US-TEST-B", "data": [
+            {**payload["US-TEST-A"]["data"][0], "zone": "US-TEST-B"}]}
+        power.write_text(json.dumps(payload))
+        mapping.write_text("plant_code,state,county,county_fips,balancing_authority\n3,UT,Salt Lake,49035,B\n")
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args + ["--plant-counties", str(mapping)]), 0)
+        self.assertEqual(float(output.getvalue()), 5)
+        # Existing eGRID plants with unknown BA codes must also be scoped.
+        workbook = load_workbook(plants)
+        workbook["PLNT23"].append([2023, "49", "051", 3, "UNKNOWN"])
+        workbook.save(plants)
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args), 0)
+        workbook["PLNT23"]["C5"] = "035"
+        workbook.save(plants)
+        workbook.close()
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            ws.main(args)
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(StringIO()):
+            self.assertEqual(ws.main(args + ["--allow-unresolved", "True", "--json"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["ignored_unresolved_plant_codes"], [3])
+        # Missing consumption excludes the whole resolved plant, not just a month.
+        self.cooling_rows[0][-1] = " "
+        self.write_cooling()
+        output, errors = StringIO(), StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            self.assertEqual(ws.main(args + ["--allow-unresolved", "true", "--json"]), 0)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["ignored_unresolved_plant_codes"], [1, 3])
+        self.assertEqual(result["grid_water_stress"], 10)
+        self.assertEqual(result["water_stress"], 6)
+        self.assertIn("[1, 3]", errors.getvalue())
+
+    def test_allow_missing_consumption_excludes_whole_plants(self):
+        original = self.cooling_rows.copy()
+        good = [[2, "B", 2023, month, 3] for month in range(1, 13)]
+        for missing in [None, " ", float("nan")]:
+            self.cooling_rows = [[1, "A", 2023, 1, missing]] + original[1:] + good
+            self.write_cooling()
+            with self.subTest(missing=missing):
+                self.assertEqual(ws.load_cooling(self.cooling, {1, 2}, True), {2: 36})
+                with self.assertRaises(ValueError):
+                    ws.load_cooling(self.cooling, {1, 2})
+        self.cooling_rows = original[:-1] + good
+        self.write_cooling()
+        self.assertEqual(ws.load_cooling(self.cooling, {1, 2, 3}, True), {2: 36})
+        for bad in [-1, "invalid", "inf"]:
+            self.cooling_rows = [[1, "A", 2023, 1, bad]] + original[1:] + good
+            self.write_cooling()
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                ws.load_cooling(self.cooling, {1, 2}, True)
+        self.cooling_rows = original + original[:1] + good
+        self.write_cooling()
+        with self.assertRaises(ValueError):
+            ws.load_cooling(self.cooling, {1, 2}, True)
 
 
 if __name__ == "__main__":

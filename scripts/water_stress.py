@@ -1,7 +1,8 @@
 """Look up CONUS county water stress: 50% site AWARE-US + 50% grid AWARE-US.
 
 Grid factors are weighted by reported cooling-water consumption, with one-hop
-electricity imports and proportional allocation of exports. Missing inputs fail.
+electricity imports and proportional allocation of exports. Unresolved plants
+fail by default; --allow-unresolved true explicitly excludes them.
 """
 
 import argparse
@@ -17,6 +18,7 @@ import pandas as pd
 from carbon_intensity import CONUS_STATES, DEFAULT_DATA_DIR, load_counties, load_zones, select_county
 
 WATER_COLUMN = "Water Consumption Volume (Million Gallons)"
+DEFAULT_PLANT_COUNTIES = Path(__file__).resolve().parents[1] / "lookups/ferc_plant_counties.csv"
 
 
 def nonnegative(value):
@@ -76,13 +78,19 @@ def site_zone(county, crs, zones):
     return matches.index[0]
 
 
-def load_cooling(path, plant_ids):
+def load_cooling(path, plant_ids, allow_unresolved=False):
     """Use Summary once per plant/cooling-system/month, never generator detail."""
     frame = pd.read_excel(path, sheet_name="Summary", header=2,
                           usecols=["Plant Code", "Cooling ID", "Year", "Month", WATER_COLUMN])
     frame = frame[frame["Plant Code"].isin(plant_ids)].copy()
-    if set(frame["Plant Code"]) != set(plant_ids):
+    if set(frame["Plant Code"]) != set(plant_ids) and not allow_unresolved:
         raise ValueError("Required plants have no EIA cooling-water records")
+    missing = frame[WATER_COLUMN].isna() | frame[WATER_COLUMN].astype(str).str.strip().eq("")
+    if missing.any():
+        if not allow_unresolved:
+            raise ValueError("Missing EIA cooling-water consumption for required plants")
+        # Omit the entire plant, not just blank months or individual systems.
+        frame = frame[~frame["Plant Code"].isin(frame.loc[missing, "Plant Code"])].copy()
     try:
         frame[WATER_COLUMN] = pd.to_numeric(frame[WATER_COLUMN], errors="raise")
     except ValueError as error:
@@ -97,9 +105,13 @@ def load_cooling(path, plant_ids):
     frame["Cooling ID"] = frame["Cooling ID"].astype(str).str.strip()
     if frame.duplicated(["Plant Code", "Cooling ID", "Month"]).any():
         raise ValueError("Duplicate EIA plant/cooling-system/month records")
-    for _, group in frame.groupby(["Plant Code", "Cooling ID"]):
+    incomplete = set()
+    for (plant, _), group in frame.groupby(["Plant Code", "Cooling ID"]):
         if set(group.Month) != set(range(1, 13)):
-            raise ValueError("Each EIA cooling system requires all 12 months; no annualization")
+            if not allow_unresolved:
+                raise ValueError("Each EIA cooling system requires all 12 months; no annualization")
+            incomplete.add(plant)
+    frame = frame[~frame["Plant Code"].isin(incomplete)]
     return frame.groupby("Plant Code")[WATER_COLUMN].sum().to_dict()
 
 
@@ -158,8 +170,49 @@ def grid_stress(zone, flows, local):
             "source_zones": sorted(source for source, value in energy.items() if value > 0)}
 
 
-def local_water(needed, flows, aware, plant_path, cooling_path):
+def load_plant_counties(path):
+    """FERC first-result county names, matched to 2020 county FIPS."""
+    frame = pd.read_csv(path, dtype={"county_fips": str}, keep_default_na=False)
+    if not {"plant_code", "state", "county", "county_fips"} <= set(frame.columns):
+        raise ValueError("Plant county mapping lacks required fields")
+    if (frame.plant_code.duplicated().any()
+            or not frame.county_fips.str.fullmatch(r"\d{5}").all()
+            or not (frame.state.map(CONUS_STATES) == frame.county_fips.str[:2]).all()):
+        raise ValueError("Plant county mapping requires unique codes and valid CONUS county FIPS")
+    return frame.set_index("plant_code")
+
+
+def check_unresolved_plants(plant_counties, needed, counties, zones, allow_unresolved=False):
+    """Block only unresolved plants whose county could overlap a required grid.
+
+    A county does not establish a plant's balancing authority. All intersecting
+    zones are considered, rather than guessing the plant location at a centroid.
+    """
+    if allow_unresolved:
+        return sorted(plant_counties)
+    related = []
+    for code, fips in sorted(plant_counties.items()):
+        county = counties[counties.GEOID == fips]
+        if len(county) != 1:
+            raise ValueError(f"Plant {code}: county {fips!r} missing or ambiguous; relevance unknown")
+        geometry = county.to_crs(zones.crs).geometry.iloc[0]
+        if geometry is None or geometry.is_empty or not geometry.is_valid:
+            raise ValueError(f"Plant {code}: invalid county geometry; relevance unknown")
+        possible = set(zones.index[zones.geometry.intersects(geometry)])
+        if not possible:
+            raise ValueError(f"Plant {code}: county {fips} has no zone coverage; relevance unknown")
+        if overlap := possible & needed:
+            related.append(f"{code} (county {fips}; zones {', '.join(sorted(overlap))})")
+    if related:
+        raise ValueError("Unresolved plants may supply the requested county's local/import grids: "
+                         + "; ".join(related))
+    return []
+
+
+def local_water(needed, flows, aware, plant_path, cooling_path,
+                plant_county_path, counties, zones, allow_unresolved=False):
     """Join cooling plants to county CF and exact eGRID balancing-authority code."""
+    ignored = []
     for zone in needed:
         if zone not in flows:
             raise ValueError(f"{zone}: no source electricity data (including international imports)")
@@ -176,23 +229,45 @@ def local_water(needed, flows, aware, plant_path, cooling_path):
                                     usecols=["Plant Code"])["Plant Code"])
     missing = cooling_ids - set(plants.ORISPL)
     if missing:
-        raise ValueError(f"EIA plants missing from eGRID: {sorted(missing)}; cannot assign grid zones")
+        mapping = load_plant_counties(plant_county_path)
+        unknown = missing - set(mapping.index)
+        if unknown and not allow_unresolved:
+            raise ValueError(f"Unmapped EIA plant counties: {sorted(unknown)}; relevance unknown")
+        ignored.extend(unknown)
+        missing -= unknown
+        if "balancing_authority" in mapping.columns:
+            assigned = mapping.loc[sorted(missing)]
+            assigned = assigned[assigned.balancing_authority != ""]
+            if not assigned.balancing_authority.isin(ba_zones).all():
+                raise ValueError("Explicit plant balancing authority has no matching electricity zone")
+            supplements = pd.DataFrame([
+                {"YEAR": 2023, "ORISPL": code, "FIPSST": row.county_fips[:2],
+                 "FIPSCNTY": row.county_fips[2:], "BACODE": row.balancing_authority}
+                for code, row in assigned.iterrows()
+            ], columns=plants.columns)
+            plants = pd.concat([plants, supplements], ignore_index=True)
+            missing -= set(assigned.index)
+        ignored.extend(check_unresolved_plants(mapping.loc[sorted(missing), "county_fips"].to_dict(),
+                                               needed, counties, zones, allow_unresolved))
     plants = plants[plants.ORISPL.isin(cooling_ids)].copy()
+    plants["zone"] = plants.BACODE.map(ba_zones)
+    plants["fips"] = plants.FIPSST.str.zfill(2) + plants.FIPSCNTY.str.zfill(3)
+    unresolved = plants[plants.zone.isna() & plants.FIPSST.isin(CONUS_STATES.values())]
+    ignored.extend(check_unresolved_plants(dict(zip(unresolved.ORISPL, unresolved.fips)),
+                                           needed, counties, zones, allow_unresolved))
+    plants = plants[plants.zone.isin(needed)].copy()
     if plants.ORISPL.duplicated().any() or not (plants.YEAR == 2023).all():
         raise ValueError("Expected unique 2023 eGRID plant records")
-    plants["zone"] = plants.BACODE.map(ba_zones)
-    if plants.loc[plants.FIPSST.isin(CONUS_STATES.values()), "zone"].isna().any():
-        raise ValueError("CONUS cooling plants have unmapped eGRID balancing authorities")
-    plants = plants[plants.zone.isin(needed)].copy()
-    plants["fips"] = plants.FIPSST.str.zfill(2) + plants.FIPSCNTY.str.zfill(3)
     if not plants.fips.isin(aware.index).all():
         raise ValueError("Cooling plant county missing from AWARE-US; no geographic substitution")
-    totals = load_cooling(cooling_path, set(plants.ORISPL))
+    totals = load_cooling(cooling_path, set(plants.ORISPL), allow_unresolved)
+    ignored.extend(set(plants.ORISPL) - set(totals))
+    plants = plants[plants.ORISPL.isin(totals)].copy()
     plants["water"] = plants.ORISPL.map(totals)
     plants["weighted_water"] = plants.water * plants.fips.map(aware.annual_cf)
     local = plants.groupby("zone")[["water", "weighted_water"]].sum().to_dict("index")
     methods = sorted(set(plants.fips.map(aware.fill_method)))
-    return local, methods
+    return local, methods, sorted(set(ignored))
 
 
 def main(argv=None):
@@ -201,8 +276,13 @@ def main(argv=None):
     parser.add_argument("--state", help="CONUS state abbreviation")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--counties", type=Path, help="County boundaries matching AWARE-US (2020)")
+    parser.add_argument("--plant-counties", type=Path, default=DEFAULT_PLANT_COUNTIES,
+                        help="Verified plant-code/county mapping for plants absent from eGRID")
     parser.add_argument("--json", action="store_true", help="Include components and source provenance")
+    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"], default="false",
+                        help="Skip unresolved plants or plants missing cooling consumption (default: false)")
     args = parser.parse_args(argv)
+    allow_unresolved = args.allow_unresolved == "true"
     paths = {
         "aware": args.data_dir / "processed/aware_us_county_filled.csv",
         "cooling": args.data_dir / "raw/eia_cooling_water/Cooling_Boiler_Generator_Data_Summary_2023.xlsx",
@@ -210,25 +290,32 @@ def main(argv=None):
         "power": args.data_dir / "raw/electricitymaps/power_breakdown_2023_yearly.json",
         "zones": args.data_dir / "raw/zones/geo.generated.json",
         "counties": args.counties or args.data_dir / "raw/counties/cb_2020_us_county_500k.zip",
+        "plant_counties": args.plant_counties,
     }
     try:
         aware = load_aware(paths["aware"])
         counties = load_counties(paths["counties"])
         county = select_county(counties, args.county, args.state)
         site = select_site(aware, county.GEOID, args.state)
-        zone = site_zone(county, counties.crs, load_zones(paths["zones"]))
+        zones = load_zones(paths["zones"])
+        zone = site_zone(county, counties.crs, zones)
         flows = load_flows(paths["power"])
         if zone not in flows:
             raise ValueError(f"{zone}: missing annual electricity data")
         needed = {zone} | {source for source, value in flows[zone]["imports"].items() if value > 0}
-        local, methods = local_water(needed, flows, aware, paths["plants"], paths["cooling"])
+        local, methods, ignored = local_water(needed, flows, aware, paths["plants"], paths["cooling"],
+                                             paths["plant_counties"], counties, zones, allow_unresolved)
+        if ignored:
+            print(f"warning: ignoring unresolved plants {ignored}; their water consumption is excluded",
+                  file=sys.stderr)
         grid = grid_stress(zone, flows, local)
         result = {"county_fips": county.GEOID, "county_name": county.NAMELSAD,
                   "state": site.STUSPS, "year": 2023, "zone": zone,
                   "water_stress": (float(site.annual_cf) + grid["grid_water_stress"]) / 2,
                   "site_water_stress": float(site.annual_cf), **grid,
                   "site_weight": 0.5, "grid_weight": 0.5, "unit": "AWARE-US factor",
-                  "plant_zone_assignment": "eGRID balancing authority matched to zone code suffix",
+                  "allow_unresolved": allow_unresolved, "ignored_unresolved_plant_codes": ignored,
+                  "plant_zone_assignment": "eGRID or explicit mapped balancing authority matched to zone code suffix",
                   "export_allocation": "proportional across local production and direct imports",
                   "site_fill_method": site.fill_method, "grid_fill_methods": methods,
                   "sources": {key: str(path.resolve()) for key, path in paths.items()}}
