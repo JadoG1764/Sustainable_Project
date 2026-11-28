@@ -1,26 +1,70 @@
 # Sustainable_Project
-The following is a repository for CS 4962 (Sustainable Computing) final project. It will create a map that combines biodiversity, carbon intensity, and existing infrastructure to find the "best" locations to create datacenters without destroying our enviorment.
 
-## Datacenter assumptions
+Research tools for environmentally sustainable datacenter siting.
 
-- Rated facility power: **100 MW**.
-- Average load: **70%**, giving an average electricity draw of **70 MW**.
-- Operating period: **8,760 hours per year** (a non-leap year).
-- Annual electricity consumption: **70 MW × 8,760 h = 613,200 MWh**, or
-  **613,200,000 kWh**.
-- The 70 MW represents the entire facility's electricity draw; no additional
-  power usage effectiveness (PUE) multiplier is applied.
-- For the initial FABRIC operational biodiversity work, use **state-level**
-  electricity generation emission rates. Multiply each pollutant's output rate
-  (lb/MWh) by annual electricity consumption (MWh) to estimate annual emissions.
-  Do not multiply the state's total annual emissions by electricity consumption.
-- Use NOx and SO₂ rates from `data/raw/egrid/egrid2023_data_rev2.xlsx` (`ST23`).
-  NH₃ comes from the draft `egrid2021-draft-nh3-emissions.xlsx` (2021 state data),
-  so the initial estimate combines 2023 NOx/SO₂ with a 2021 NH₃ proxy. That draft
-  has NH₃ descriptive headers but inconsistent PM2.5 field codes in its 2021
-  state sheet; this source uncertainty must remain visible in derived outputs.
-- State generation rates are a first approximation to the electricity supplying
-  a site. Interstate electricity imports and exports are not modeled here.
+## County carbon intensity
 
-These assumptions supersede the earlier zone-level OBI plan in
-`docs/REQUIREMENTS.md` for this initial state-level implementation.
+`scripts/carbon_intensity.py` assigns a CONUS county the **2023 annual,
+consumption-based lifecycle carbon intensity** of an Electricity Maps zone.
+CONUS includes the 48 contiguous states and DC.
+
+### Inputs
+
+Provide a **five-digit county FIPS code**, preserving leading zeros, or a
+**county name plus a two-letter state abbreviation**. County equivalents are
+supported; use FIPS or the full Census label when a name is ambiguous.
+
+These local files are required and are not included in Git:
+
+```text
+data/raw/electricitymaps/carbon_intensity_2023_yearly.json
+data/raw/zones/geo.generated.json
+data/raw/counties/cb_2023_us_county_500k.zip
+```
+
+### Run
+
+With `uv` installed, run from the repository root:
+
+```sh
+uv venv .venv
+uv pip install --python .venv/bin/python geopandas==1.2.0
+```
+
+Example: get carbon intensity for **Salt Lake County, Utah** (FIPS `49035`):
+
+```sh
+.venv/bin/python scripts/carbon_intensity.py 49035
+```
+
+Expected output: `677` (gCO₂eq/kWh for 2023).
+
+Alternatively, use the county name or request detailed JSON:
+
+```sh
+.venv/bin/python scripts/carbon_intensity.py "Salt Lake County" --state UT
+.venv/bin/python scripts/carbon_intensity.py 49035 --json
+```
+
+Use `--data-dir /path/to/data` for another data folder, or `--counties /path/to/counties.zip`
+for another Census county boundary file.
+
+### Output
+
+The default output is one number in **gCO₂eq/kWh**. `--json` adds the county,
+zone, year, units, source paths, source estimation flags, lookup point, assignment
+method and distance to the zone. Warnings go to stderr; errors exit with code 2.
+No output file is created. Imports are already accounted for in the source value.
+
+### Limitations
+
+- The county inherits the zone at its centroid, or an interior point if the
+  centroid lies outside the county. This is a point-based estimate; counties can
+  span zones, and the result is not a county-wide weighted average.
+- Points outside zone polygons use the nearest zone within **50 km**, with a
+  warning. This can identify the wrong supplying grid, especially on islands and
+  coasts. Use `--max-distance-km 0` to require a direct polygon match.
+- Overlapping zones use the smallest service area, then zone code, with a warning.
+  Geographic assignment does not establish utility service.
+- Values apply to **2023** and the supplied boundary files. County identifiers must
+  match the chosen boundary vintage; 2020 and 2023 Connecticut identifiers differ.
