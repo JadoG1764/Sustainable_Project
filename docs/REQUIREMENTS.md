@@ -95,10 +95,10 @@ Water is scored by the **existing water-stress load** of the areas involved. The
 |---|---|---|
 | FR-6.1 | The infrastructure factor shall be **distance to the nearest existing transmission line**. No other infrastructure layers are used. | Decided |
 | FR-6.2 | Transmission lines shall come from the EIA U.S. Energy Atlas (69–765 kV). | Candidate |
-| FR-6.3 | Only lines at or above a **configurable minimum voltage** shall count, with a default of **200 kV**. | Decided |
+| FR-6.3 | Only lines at or above a **configurable minimum voltage** shall count, with a default of **115 kV** (100 MW screening assumptions and calculation documented in README). | Decided |
 | FR-6.4 | Distance to the nearest qualifying line shall be converted to a score, with closer being better. | Decided |
 | FR-6.5 | The score shall use **linear decay**: 1 at the line, 0 at a **configurable cutoff** (default **50 km**). | Decided |
-| FR-6.6 | Lines with unknown voltage and DC lines shall be excluded. | Decided |
+| FR-6.6 | Only confirmed **IN SERVICE** lines shall count; lines with unknown voltage and DC lines shall be excluded. | Decided |
 
 ### 4.7 Composite scoring
 | ID | Requirement | Status |

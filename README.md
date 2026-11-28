@@ -262,3 +262,137 @@ unchanged. Imports are traced one hop only.
 - Annual source averages and proportional exports approximate the supplied grid
   mix. The fixed 50/50 blend expresses equal importance of site and grid stress,
   not their shares of a datacenter's actual water consumption.
+
+## County infrastructure
+
+`scripts/infrastructure.py` outputs a **0–1 infrastructure suitability score** for a
+CONUS county. Higher is better: the score measures proximity to the nearest
+qualifying transmission line, using only features explicitly marked **`IN SERVICE`**.
+
+### Inputs
+
+Provide a **five-digit county FIPS code**, preserving leading zeros, or a
+**county name plus a two-letter state abbreviation**, as with carbon intensity.
+County equivalents are supported; use FIPS or the full Census label when ambiguous.
+
+These local files are required and are ignored by Git:
+
+```text
+data/raw/transmission/pages/lines_*.geojson
+data/raw/counties/cb_2023_us_county_500k.zip
+```
+
+All supplied transmission pages are combined. The local snapshot contains 52,244
+line features in 27 pages, with WGS84 (`EPSG:4326`) coordinates. The service metadata
+in `data/raw/transmission/layer_metadata.json` describes the layer but is not needed
+at runtime; its Web Mercator CRS must not be applied to the exported GeoJSON pages.
+`Shape__Length` and `SHAPE__Len` are line lengths, not distances to a county.
+
+**Default voltage calculation for the 100 MW facility:** power alone does not
+uniquely determine minimum voltage. Three-phase real power obeys
+`P = sqrt(3) × V_line-to-line × I × power_factor`. For this screening model, assume
+one circuit carrying the full **100 MW** design load, a **600 A current ceiling**,
+and **0.95 power factor**:
+
+```text
+V_min = 100,000 kW / (sqrt(3) × 600 A × 0.95) = 101.2895 kV
+Screening threshold = 115 kV (rounded up to the next common US nominal voltage)
+```
+
+The current ceiling and power factor are **chosen modeling assumptions**, not
+measurements or limits provided by the transmission data. Under those assumptions,
+100 kV requires about 607.74 A and fails the screen; 115 kV requires about 528.47 A.
+This replaces the earlier 200 kV default. The README's 70% average load gives
+70 MW average demand for annual energy calculations; infrastructure is sized for
+the full 100 MW capacity. No additional PUE multiplier is applied.
+
+[NERC's July 2025 large-load white paper, Chapter 2](https://www.nerc.com/globalassets/who-we-are/standing-committees/rstc/whitepaper-characteristics-and-risks-of-emerging-large-loads.pdf)
+documents data center connections at 115 and 138 kV as well as the more common
+230 kV. It supports treating these as possible connection voltages, but does not
+establish 115 kV as a universal minimum for 100 MW. The model's threshold is a
+transparent screening assumption; actual service requires a utility study.
+
+### Run
+
+With `.venv` and the GeoPandas dependency set up as for carbon intensity, run from
+the repository root:
+
+```sh
+.venv/bin/python scripts/infrastructure.py 49035
+```
+
+Expected output for **Salt Lake County, Utah**, using the supplied snapshot and
+2023 county boundaries: `0.42783243474674626` (approximately **0.4278324**).
+
+Alternatively, use the county name or request detailed JSON:
+
+```sh
+.venv/bin/python scripts/infrastructure.py "Salt Lake County" --state UT
+.venv/bin/python scripts/infrastructure.py 49035 --json
+```
+
+Override the minimum line voltage and the distance at which the score reaches zero:
+
+```sh
+.venv/bin/python scripts/infrastructure.py 49035 --min-voltage-kv 230 --max-distance-km 100
+```
+
+`--min-voltage-kv` defaults to **115 kV** and `--max-distance-km` defaults to
+**50 km**. Both accept finite, positive floating-point values. The score formula
+uses the chosen distance cutoff in place of 50; the voltage flag changes which
+lines qualify, rather than changing the facility's assumed power consumption.
+
+Use `--data-dir /path/to/data` for another data folder or `--counties` for another
+Census county boundary file. Run tests with:
+
+```sh
+.venv/bin/python -m unittest discover -s tests
+```
+
+### Outputs
+
+The default output is one floating-point **score between 0 and 1**, calculated as:
+
+```text
+score = max(0, 1 - distance_to_nearest_qualifying_line_km / 50)
+```
+
+A point on a qualifying line scores **1.0**, 25 km away scores **0.5**, and a point
+50 km or farther away scores **0.0**. Distance is measured to the closest point on
+the entire line geometry, including multipart linework. County boundaries and line
+coordinates are projected to **EPSG:5070** before measuring distance in meters.
+The county's projected centroid is used, with an interior-point fallback if that
+centroid lies outside the county, matching the carbon-intensity lookup convention.
+
+`--json` adds county identifiers, score, distance in km, voltage threshold in kV,
+distance cutoff, nearest line ID and voltage, qualifying-feature count, lookup
+point, point-selection method, projection and source paths. Tied nearest lines use
+the lowest `OBJECTID_1`. No output file is created. Invalid inputs or an empty set
+of qualifying lines exit with code 2 without printing a score; absent coverage is
+not silently assigned zero.
+
+### Limitations
+
+- Only features whose `STATUS` is exactly **`IN SERVICE`** count. Features marked
+  `NOT AVAILABLE`, `INACTIVE`, `UNDER CONSTRUCTION` or `PROPOSED`, or with missing
+  status values, are excluded. This deliberately omits potentially operational
+  lines whose service status has not been confirmed in the snapshot and can
+  increase measured distances or reduce scores.
+- DC lines are excluded using both `TYPE` and `VOLT_CLASS`. Missing, nonnumeric,
+  nonfinite, zero or negative voltage values are excluded. Voltage must meet the
+  threshold inclusively. The default filters retain **39,391 features** in the
+  supplied snapshot; features are line segments, not necessarily distinct circuits.
+- Voltage does not establish spare capacity, conductor ampacity, transformer
+  capacity, redundancy, utility willingness to connect, or interconnection cost.
+  The 600 A/0.95 assumptions cannot verify that a particular line can serve 100 MW.
+  Different assumptions can require a different minimum voltage.
+- County reference points are spatial proxies for a future site. The score is not
+  an average over the county or its best possible site; lines crossing another part
+  of a large county can still be far from its reference point.
+- EPSG:5070 gives an approximate planar distance across CONUS, not an exact
+  geodesic distance or a routed connection length. Terrain, rights of way,
+  substations, permitting and construction routes are not modeled.
+- Results reflect the supplied transmission snapshot, not verified current grid
+  conditions or a guaranteed 2023 in-service inventory. Missing pages or omitted
+  lines can change results. County identifiers must match the boundary vintage;
+  Alaska, Hawaii and territories are excluded, as in carbon intensity.
