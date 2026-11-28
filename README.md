@@ -331,6 +331,17 @@ Alternatively, use the county name or request detailed JSON:
 .venv/bin/python scripts/infrastructure.py 49035 --json
 ```
 
+Override the minimum line voltage and the distance at which the score reaches zero:
+
+```sh
+.venv/bin/python scripts/infrastructure.py 49035 --min-voltage-kv 230 --max-distance-km 100
+```
+
+`--min-voltage-kv` defaults to **115 kV** and `--max-distance-km` defaults to
+**50 km**. Both accept finite, positive floating-point values. The score formula
+uses the chosen distance cutoff in place of 50; the voltage flag changes which
+lines qualify, rather than changing the facility's assumed power consumption.
+
 Use `--data-dir /path/to/data` for another data folder or `--counties` for another
 Census county boundary file. Run tests with:
 

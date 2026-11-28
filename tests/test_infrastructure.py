@@ -210,6 +210,42 @@ class InfrastructureTests(unittest.TestCase):
             self.assertEqual(out.getvalue(), '')
             self.assertIn('error:', err.getvalue())
 
+    def test_cli_rejects_invalid_flags_with_valid_source_data(self):
+        self.write_page([feature()])
+        for flag in ['--min-voltage-kv', '--max-distance-km']:
+            for value in ['0', '-1', 'nan', 'inf', 'not-a-number']:
+                with self.subTest(flag=flag, value=value):
+                    out, err = StringIO(), StringIO()
+                    with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as exc:
+                        infra.main(['49035', '--data-dir', str(self.data),
+                                    '--counties', str(self.county_path), f'{flag}={value}'])
+                    self.assertEqual(exc.exception.code, 2)
+                    self.assertEqual(out.getvalue(), '')
+                    self.assertIn('error:', err.getvalue())
+
+    def test_ties_use_smallest_id_regardless_of_row_order(self):
+        lines = self.lines((25000, -25000))
+        lines['OBJECTID_1'] = [20, 10]
+        for ordered in [lines, lines.iloc[::-1]]:
+            result = self.lookup(ordered)
+            self.assertEqual(result['nearest_line_id'], 10)
+            self.assertEqual(result['distance_to_line_km'], 25)
+
+    def test_multipart_distance_uses_nearest_part(self):
+        lines = self.lines()
+        lines.loc[0, 'geometry'] = MultiLineString([
+            [(40000, -100), (40000, 100)], [(10000, -100), (10000, 100)]])
+        self.assertAlmostEqual(self.lookup(lines)['infrastructure_score'], .8)
+
+    def test_duplicate_ids_across_pages_and_malformed_json_fail(self):
+        self.write_page([feature()])
+        self.write_page([feature()], name='lines_02000.geojson')
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            infra.load_transmission(self.pages)
+        (self.pages / 'lines_02000.geojson').write_text('{bad json')
+        with self.assertRaises(ValueError):
+            infra.load_transmission(self.pages)
+
     def test_cli_overrides_change_filter_and_distance_scale(self):
         # Put a line 25 km east of the reference point, then save as WGS84.
         geometry = self.lines().to_crs(4326).geometry.iloc[0]

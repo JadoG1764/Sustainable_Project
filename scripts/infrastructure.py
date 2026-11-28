@@ -142,17 +142,23 @@ def main(argv=None):
     parser.add_argument('--data-dir', type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument('--counties', type=Path, help='County boundaries; defaults to Census 2023 ZIP')
     parser.add_argument('--json', action='store_true', help='Include distances and source provenance')
+    parser.add_argument('--min-voltage-kv', type=float, default=DEFAULT_MIN_VOLTAGE_KV,
+                        help='Minimum qualifying line voltage in kV (default: 115)')
+    parser.add_argument('--max-distance-km', type=float, default=DEFAULT_MAX_DISTANCE_KM,
+                        help='Distance where the score reaches zero in km (default: 50)')
     args = parser.parse_args(argv)
     county_path = args.counties or args.data_dir / 'raw/counties/cb_2023_us_county_500k.zip'
     pages_dir = args.data_dir / 'raw/transmission/pages'
     try:
+        positive_number(args.min_voltage_kv, 'Minimum voltage')
+        positive_number(args.max_distance_km, 'Maximum distance')
         counties = load_counties(county_path)
         county = select_county(counties, args.county, args.state)
-        lines = load_transmission(pages_dir)
-        result = county_infrastructure(county, counties.crs, lines)
+        lines = load_transmission(pages_dir, args.min_voltage_kv)
+        result = county_infrastructure(county, counties.crs, lines, args.max_distance_km)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f'error: {exc}\n')
-    result['min_voltage_kv'] = DEFAULT_MIN_VOLTAGE_KV
+    result['min_voltage_kv'] = args.min_voltage_kv
     result['sources'] = {'transmission_pages': str(pages_dir.resolve()),
                          'county_boundaries': str(county_path.resolve())}
     if args.json:
