@@ -8,6 +8,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import warnings
+from unittest.mock import patch
 
 import geopandas as gpd
 from openpyxl import Workbook, load_workbook
@@ -51,6 +53,20 @@ class WaterStressTests(unittest.TestCase):
             sheet.append(row)
         workbook.save(self.cooling)
         workbook.close()
+
+    def test_cooling_read_filters_only_print_footer_warning(self):
+        def read(*args, **kwargs):
+            warnings.warn_explicit(
+                "Cannot parse header or footer so it will be ignored", UserWarning,
+                "header_footer.py", 48, module="openpyxl.worksheet.header_footer")
+            warnings.warn("other workbook warning", UserWarning)
+            return "cells"
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with patch.object(ws.pd, "read_excel", side_effect=read):
+                self.assertEqual(ws.read_cooling_excel(self.cooling, usecols=["Plant Code"]), "cells")
+        self.assertEqual([str(w.message) for w in caught], ["other workbook warning"])
 
     def test_power_loading_rejects_invalid_year_basis_and_values(self):
         path = self.data / "power.json"

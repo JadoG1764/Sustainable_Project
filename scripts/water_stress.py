@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import sys
+import warnings
 
 import geopandas as gpd
 import pandas as pd
@@ -79,13 +80,22 @@ def site_zone(county, crs, zones):
     return matches.index[0]
 
 
+def read_cooling_excel(path, **kwargs):
+    """Read EIA cells; unsupported print headers/footers do not affect them."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", message=r"^Cannot parse header or footer so it will be ignored$",
+            category=UserWarning, module=r"^openpyxl\.worksheet\.header_footer$",
+        )
+        return pd.read_excel(path, sheet_name="Summary", header=2, **kwargs)
+
+
 def load_cooling(path, plant_ids, allow_unresolved=False, cache=None):
     """Use Summary once per plant/cooling-system/month, never generator detail."""
     if cache is not None and "cooling" in cache:
         frame = cache["cooling"].copy()
     else:
-        frame = pd.read_excel(path, sheet_name="Summary", header=2,
-                              usecols=["Plant Code", "Cooling ID", "Year", "Month", WATER_COLUMN])
+        frame = read_cooling_excel(path, usecols=["Plant Code", "Cooling ID", "Year", "Month", WATER_COLUMN])
         if cache is not None:
             cache["cooling"] = frame.copy()
     frame = frame[frame["Plant Code"].isin(plant_ids)].copy()
@@ -235,8 +245,7 @@ def local_water(needed, flows, aware, plant_path, cooling_path,
         plants = pd.read_excel(plant_path, sheet_name="PLNT23", header=1,
                                usecols=["YEAR", "ORISPL", "FIPSST", "FIPSCNTY", "BACODE"],
                                dtype={"FIPSST": str, "FIPSCNTY": str})
-        cooling_ids = set(pd.read_excel(cooling_path, sheet_name="Summary", header=2,
-                                        usecols=["Plant Code"])["Plant Code"])
+        cooling_ids = set(read_cooling_excel(cooling_path, usecols=["Plant Code"])["Plant Code"])
         if cache is not None:
             cache["plants"] = plants.copy()
             cache["cooling_ids"] = cooling_ids
