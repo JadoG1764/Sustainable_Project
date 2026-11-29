@@ -15,7 +15,7 @@ import sys
 import geopandas as gpd
 from shapely import make_valid
 
-from carbon_intensity import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, load_counties, select_county
+from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, load_counties, select_county
 from normalization import suitability
 from prepare_fabric_inputs import CONUS_SUBREGIONS
 

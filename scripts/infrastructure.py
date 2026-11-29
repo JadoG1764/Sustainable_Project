@@ -14,7 +14,7 @@ import geopandas as gpd
 from shapely.geometry import shape
 
 from normalization import suitability
-from carbon_intensity import ALBERS, DEFAULT_DATA_DIR, load_counties, select_county
+from county_resolution import ALBERS, DEFAULT_DATA_DIR, load_counties, select_county
 
 
 DESIGN_LOAD_MW = 100.0

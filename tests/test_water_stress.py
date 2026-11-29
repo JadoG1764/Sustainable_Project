@@ -92,18 +92,9 @@ class WaterStressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ws.load_flows(path)
 
-    def test_county_lookup_accepts_fips_and_name_and_preserves_fill_method(self):
+    def test_aware_preserves_fill_method_and_rejects_invalid_counties(self):
         aware = ws.load_aware(self.aware)
-        for name, state in [("49035", None), ("salt lake", "ut"), ("Salt Lake County", "UT")]:
-            self.assertEqual(ws.select_site(aware, name, state).name, "49035")
-        self.assertEqual(ws.select_site(aware, "49049")["fill_method"], "neighbor_mean")
-
-    def test_invalid_missing_nonconus_and_mismatched_counties_fail(self):
-        aware = ws.load_aware(self.aware)
-        for name, state in [("4903", None), ("02013", None), ("99999", None),
-                            ("Salt Lake", None), ("49035", "CA")]:
-            with self.subTest(name=name), self.assertRaises(ValueError):
-                ws.select_site(aware, name, state)
+        self.assertEqual(aware.loc["49049", "fill_method"], "neighbor_mean")
         for values, fips in [(("", 10), ("49035", "49049")),
                              ((-1, 10), ("49035", "49049")),
                              (("nan", 10), ("49035", "49049")),

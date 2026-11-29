@@ -17,7 +17,8 @@ import geopandas as gpd
 import pandas as pd
 
 from normalization import suitability
-from carbon_intensity import CONUS_STATES, DEFAULT_DATA_DIR, load_counties, load_zones, select_county
+from carbon_intensity import load_zones
+from county_resolution import CONUS_STATES, DEFAULT_DATA_DIR, load_counties, select_county
 
 WATER_COLUMN = "Water Consumption Volume (Million Gallons)"
 DEFAULT_PLANT_COUNTIES = Path(__file__).resolve().parents[1] / "lookups/ferc_plant_counties.csv"
@@ -44,27 +45,6 @@ def load_aware(path):
             or not frame.fill_method.isin(["aware_us", "neighbor_mean", "nearest_3_mean"]).all()):
         raise ValueError("AWARE-US county names or fill methods are missing/invalid")
     return frame.set_index("fips")
-
-
-def select_site(aware, county, state=None):
-    county = " ".join(county.split())
-    state = state.strip().upper() if state is not None else None
-    if state is not None and state not in CONUS_STATES:
-        raise ValueError("State must be a CONUS abbreviation, including DC")
-    if county.isdecimal():
-        if len(county) != 5:
-            raise ValueError("Use a five-digit county FIPS, preserving leading zeros")
-        matches = aware[aware.index == county]
-    else:
-        if state is None:
-            raise ValueError("County names require --state")
-        name = county.casefold().removesuffix(" county")
-        matches = aware[aware.NAME.str.casefold() == name]
-    if state is not None:
-        matches = matches[matches.STUSPS == state]
-    if len(matches) != 1:
-        raise ValueError(f"County {county!r} is missing or ambiguous in AWARE-US; use 2020 FIPS")
-    return matches.iloc[0]
 
 
 def site_zone(county, crs, zones):
@@ -351,7 +331,9 @@ def main(argv=None):
         aware = load_aware(paths["aware"])
         counties = load_counties(paths["counties"])
         county = select_county(counties, args.county, args.state)
-        site = select_site(aware, county.GEOID, args.state)
+        if county.GEOID not in aware.index:
+            raise ValueError(f"County {county.GEOID} is missing from AWARE-US; use 2020 boundaries")
+        site = aware.loc[county.GEOID]
         zones = load_zones(paths["zones"])
         zone = site_zone(county, counties.crs, zones)
         flows = load_flows(paths["power"])
