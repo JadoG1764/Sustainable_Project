@@ -246,7 +246,7 @@ class WaterStressTests(unittest.TestCase):
                 self.assertEqual(result["grid_fill_methods"], ["aware_us", "neighbor_mean"])
                 self.assertEqual(result["site_fill_method"], "aware_us")
             else:
-                self.assertEqual(float(output.getvalue()), 5)
+                self.assertEqual(float(output.getvalue()), 1.0)
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
             ws.main(["99999"] + args[1:])
         self.assertEqual(error.exception.code, 2)
@@ -298,7 +298,7 @@ class WaterStressTests(unittest.TestCase):
         output = StringIO()
         with redirect_stdout(output), redirect_stderr(StringIO()):
             self.assertEqual(ws.main(args + ["--plant-counties", str(mapping)]), 0)
-        self.assertEqual(float(output.getvalue()), 5)
+        self.assertEqual(float(output.getvalue()), 1.0)
         # Existing eGRID plants with unknown BA codes must also be scoped.
         workbook = load_workbook(plants)
         workbook["PLNT23"].append([2023, "49", "051", 3, "UNKNOWN"])

@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 from prepare_fabric_inputs import STATES
+from normalization import suitability
 
 
 FUNCTIONS = {"calculate_operational_impacts", "midpoint_to_endpoint"}
@@ -118,9 +119,13 @@ def main():
         {"US State": state, "OBI": calculate_obi(fabric, pollutants)}
         for state, pollutants in sorted(states.items())
     ]
+    minimum = min(record["OBI"] for record in records)
+    maximum = max(record["OBI"] for record in records)
+    for record in records:
+        record["normalized_score"] = suitability(record["OBI"], minimum, maximum)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["US State", "OBI"])
+        writer = csv.DictWriter(handle, fieldnames=["US State", "OBI", "normalized_score"])
         writer.writeheader()
         writer.writerows(records)
     metadata = {
@@ -130,6 +135,8 @@ def main():
         "input_sha256": hashlib.sha256(args.input.read_bytes()).hexdigest(),
         "period": "One non-leap operating year (8760 h)",
         "OBI_units": "species·yr per facility operating year; absolute impact, not normalized",
+        "normalization": {"minimum": minimum, "maximum": maximum,
+                          "scope": "50 states and DC", "direction": "higher is better"},
         "geography": "50 states and DC; state abbreviations in US State column",
         "source_caveats": [
             "NOx/SO2 rates are 2023; NH3 uses the draft 2021 state proxy with inconsistent PM2.5 field codes",

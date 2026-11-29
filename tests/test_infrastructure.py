@@ -190,7 +190,7 @@ class InfrastructureTests(unittest.TestCase):
         self.assertIn('.', out)
         _, detailed, _ = self.cli('--json')
         result = json.loads(detailed)
-        self.assertEqual(float(out), result['infrastructure_score'])
+        self.assertEqual(float(out), result['normalized_score'])
         self.assertEqual(result['min_voltage_kv'], 115)
         self.assertEqual(result['max_distance_km'], 50)
         self.assertIn('sources', result)
@@ -251,8 +251,8 @@ class InfrastructureTests(unittest.TestCase):
         geometry = self.lines().to_crs(4326).geometry.iloc[0]
         self.write_page([feature(1, 115, geometry=geometry),
                          feature(2, 230, geometry=geometry)])
-        _, out, _ = self.cli('--max-distance-km', '100')
-        self.assertAlmostEqual(float(out), .75, places=6)
+        _, out, _ = self.cli('--max-distance-km', '100', '--json')
+        self.assertAlmostEqual(json.loads(out)['infrastructure_score'], .75, places=6)
         _, out, _ = self.cli('--min-voltage-kv', '230', '--json')
         result = json.loads(out)
         self.assertEqual(result['nearest_line_id'], 2)

@@ -2,6 +2,21 @@
 
 Research tools for environmentally sustainable datacenter siting.
 
+## Normalization
+
+Carbon, water, and biodiversity use `(maximum - value) / (maximum - minimum)`,
+so 1 represents the lowest impact and 0 the highest. If all values are equal,
+all scores are 1. Carbon bounds cover all loaded Electricity Maps zones;
+biodiversity bounds cover all 50 states and DC. Water bounds are calculated
+from the combined site and grid result for every county that can be evaluated
+with the supplied data and options. Counties with missing or ambiguous zone
+assignments or unavailable grid inputs are excluded and counted in JSON; this
+calculation can take time. Changing input data or unresolved-plant settings can
+change the bounds and scores. Infrastructure already uses a 0–1 suitability
+score based on distance: 1 at zero distance and 0 at or beyond the configured
+maximum distance (default 50 km). Its output is then min-max normalized using
+the observed scores across the loaded CONUS counties. JSON retains both scores.
+
 ## County carbon intensity
 
 `scripts/carbon_intensity.py` assigns a CONUS county the **2023 annual,
@@ -37,7 +52,7 @@ Example: get carbon intensity for **Salt Lake County, Utah** (FIPS `49035`):
 .venv/bin/python scripts/carbon_intensity.py 49035
 ```
 
-Expected output: `677` (gCO₂eq/kWh for 2023).
+The output is a normalized suitability score; use `--json` to see the raw 2023 value (677 gCO₂eq/kWh).
 
 Alternatively, use the county name or request detailed JSON:
 
@@ -51,7 +66,7 @@ for another Census county boundary file.
 
 ### Output
 
-The default output is one number in **gCO₂eq/kWh**. `--json` adds the county,
+The default output is a 0–1 suitability score. `--json` includes the raw value in **gCO₂eq/kWh**, normalization bounds, county,
 zone, year, units, source paths, source estimation flags, lookup point, assignment
 method and distance to the zone. Warnings go to stderr; errors exit with code 2.
 No output file is created. Imports are already accounted for in the source value.
@@ -107,8 +122,8 @@ OBI. Use `--data-dir` on the first script or `--input`, `--fabric-archive` and
 - `data/processed/fabric_state_inputs.csv`: pollutant rates in lb/MWh and g/kWh,
   annual emissions in kg, facility assumptions and source details.
 - `data/processed/fabric_state_biodiversity.csv`: `US State` and `OBI`, with one row
-  per state plus DC. OBI is in **species·yr for one facility operating year**;
-  lower means less modeled damage. Values are not normalized suitability scores.
+  per state plus DC, with raw `OBI` in **species·yr for one facility operating year**
+  and a 0–1 `normalized_score`.
 - `data/processed/fabric_state_biodiversity.metadata.json`: source hashes, units
   and limitations.
 
@@ -130,8 +145,8 @@ Puerto Rico is excluded. Raw and processed data are ignored by Git.
 ## County water stress
 
 `scripts/water_stress.py` calculates **50% site AWARE-US factor + 50% grid factor**
-for a CONUS county. Lower values indicate less water stress; this is not a
-normalized suitability score or a datacenter water footprint.
+for a CONUS county. The script reports a normalized suitability score; the raw
+AWARE-US factor is not a datacenter water footprint.
 
 ### Inputs
 
@@ -218,7 +233,7 @@ different verified plant/county mapping. Run tests with:
 
 ### Outputs
 
-The default output is one **AWARE-US factor**. `--json` includes the site and grid
+The default output is a 0–1 suitability score. `--json` includes the raw **AWARE-US factor**, normalization bounds and county coverage, the site and grid
 components, county, zone, 2023 electricity/cooling reference year, source paths,
 water retained after exports, and existing AWARE-US fill methods. No file is
 created. Warnings go to stderr; invalid or incomplete inputs exit with code 2

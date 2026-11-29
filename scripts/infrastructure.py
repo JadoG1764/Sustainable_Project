@@ -13,6 +13,7 @@ import sys
 import geopandas as gpd
 from shapely.geometry import shape
 
+from normalization import suitability
 from carbon_intensity import ALBERS, DEFAULT_DATA_DIR, load_counties, select_county
 
 
@@ -156,6 +157,17 @@ def main(argv=None):
         county = select_county(counties, args.county, args.state)
         lines = load_transmission(pages_dir, args.min_voltage_kv)
         result = county_infrastructure(county, counties.crs, lines, args.max_distance_km)
+        projected = counties.to_crs(ALBERS)
+        points = projected.geometry.centroid
+        points = points.where(projected.geometry.covers(points), projected.geometry.representative_point())
+        _, distances = lines.sindex.nearest(points, return_distance=True)
+        scores = [max(0.0, 1 - float(distance) / (args.max_distance_km * 1000))
+                  for distance in distances]
+        minimum, maximum = min(scores), max(scores)
+        raw = result['infrastructure_score']
+        result['normalized_score'] = 1.0 if minimum == maximum else 1 - suitability(raw, minimum, maximum)
+        result['normalization'] = {'minimum': minimum, 'maximum': maximum,
+                                   'scope': 'all loaded CONUS counties'}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f'error: {exc}\n')
     result['min_voltage_kv'] = args.min_voltage_kv
@@ -164,7 +176,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print(str(result['infrastructure_score']))
+        print(str(result['normalized_score']))
     return 0
 
 

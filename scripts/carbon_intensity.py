@@ -14,6 +14,8 @@ import sys
 
 import geopandas as gpd
 
+from normalization import suitability
+
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 YEAR = 2023
@@ -168,12 +170,16 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
     if zone not in carbon:
         raise ValueError(f"{zone}: no {YEAR} carbon intensity; refusing to substitute another zone")
     row = carbon[zone]
+    values = [item["carbonIntensity"] for item in carbon.values()]
+    minimum, maximum = min(values), max(values)
     lonlat = gpd.GeoSeries([point], crs=ALBERS).to_crs(4326).iloc[0]
     state = next(code for code, fips in CONUS_STATES.items() if fips == county["STATEFP"])
     return {
         "county_fips": county["GEOID"], "county_name": county["NAMELSAD"],
         "state": state, "year": YEAR, "zone": zone,
         "carbon_intensity": row["carbonIntensity"], "unit": "gCO2eq/kWh",
+        "normalized_score": suitability(row["carbonIntensity"], minimum, maximum),
+        "normalization": {"minimum": minimum, "maximum": maximum, "scope": "all loaded zones"},
         "emission_factor_type": row["emissionFactorType"], "flow_traced": row["flowTraced"],
         "is_estimated": row["isEstimated"], "estimation_method": row.get("estimationMethod"),
         "mapping_method": method, "point_method": point_method,
@@ -218,7 +224,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print(f"{result['carbon_intensity']:g}")
+        print(f"{result['normalized_score']:g}")
     return 0
 
 
