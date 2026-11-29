@@ -7,7 +7,7 @@ Research tools for environmentally sustainable datacenter siting.
 Carbon, water, and biodiversity use `(maximum - value) / (maximum - minimum)`,
 so 1 represents the lowest impact and 0 the highest. If all values are equal,
 all scores are 1. Carbon bounds cover all loaded Electricity Maps zones;
-biodiversity bounds cover all 50 states and DC. Water bounds are calculated
+biodiversity bounds cover the 22 CONUS eGRID subregions. Water bounds are calculated
 from the combined site and grid result for every county that can be evaluated
 with the supplied data and options. Counties with missing or ambiguous zone
 assignments or unavailable grid inputs are excluded and counted in JSON; this
@@ -84,63 +84,179 @@ No output file is created. Imports are already accounted for in the source value
 - Values apply to **2023** and the supplied boundary files. County identifiers must
   match the chosen boundary vintage; 2020 and 2023 Connecticut identifiers differ.
 
-## State biodiversity impact (FABRIC)
+## County biodiversity impact (FABRIC)
 
-Use this script to calculate the **Operational Biodiversity Index (OBI)** for a **100 MW datacenter
-at 70% average load**: 70 MW × 8,760 h = **613,200 MWh per year**. This represents
-total facility consumption; no additional PUE multiplier is applied.
+`scripts/biodiversity.py` assigns a CONUS county the **Operational Biodiversity
+Index (OBI) of its eGRID subregion**, then reports a normalized suitability score.
+Higher is better. OBI represents electricity-related pollution from a **100 MW
+datacenter at 70% average load**: 70 MW × 8,760 h = **613,200 MWh per year**.
+This is total facility consumption; no additional PUE multiplier is applied.
 
-### Inputs
+### Inputs and sources
 
-These local files are required and are not included in Git:
+Provide a **five-digit county FIPS code**, preserving leading zeros, or a
+**county name plus a two-letter state abbreviation**, matching the carbon and
+infrastructure scripts. The default county boundaries use Census 2023 identifiers.
+
+The preparation step needs these local files, which are ignored by Git:
 
 ```text
 data/raw/egrid/egrid2023_data_rev2.xlsx
 data/raw/egrid/egrid2021-draft-nh3-emissions.xlsx
+data/raw/nei/SmokeFlatFile_POINT_20260720.zip
 data/raw/fabric/FABRIC-master.zip
 ```
 
-The scripts use state-level NOx, SO₂ and NH₃ electricity emission rates and the
-bundled FABRIC operational functions and characterization factors.
+The emissions sources are:
 
-### Run
+| FABRIC input | Source and processing |
+|---|---|
+| SOx | eGRID2023 `SRL23.SRSO2RTA`, using SO₂ as the SOx proxy |
+| NOx | eGRID2023 `SRL23.SRNOXRTA` |
+| NH₃ | 2023 NEI point-source NH₃ matched to electricity-generation plants; electricity-allocated mass divided by eGRID2023 `SRL23.SRNGENAN` |
+| Missing plant NH₃ | Draft eGRID2021 `2021 NH3 Plant-level Data.PLNH3RTA`, multiplied by the plant's 2023 generation; individually flagged |
 
-With `uv` and `.venv` set up as above, run from the repository root:
+Download [eGRID2023 Revision 2](https://www.epa.gov/egrid/detailed-data),
+the [eGRID2021 NH₃ supplement](https://www.epa.gov/egrid/egrid-related-materials),
+and the [2023 NEI point flat file](https://gaftp.epa.gov/air/nei/2023/flat_files/SmokeFlatFile_POINT_20260720.zip)
+from EPA. The NEI facility-summary ZIP also present locally is **not used**:
+process-level records allow better separation of electricity-related emissions.
+The large point CSV is streamed from its ZIP without unpacking it.
+
+NH₃ matching uses exact ORIS plant/unit identifiers or unique EIS unit matches
+from the supplement's historical `eGRID-NEI Crosswalk`, checked against current
+eGRID units and any supplied ORIS ID. Explicit electric-generation SCC prefixes
+`101` and `201` also allow direct ORIS or unique historical EIS facility matches.
+Other industrial processes require a generation-unit match; ambiguous facility
+crosswalks are not spread across plants. For CHP plants, NEI masses are multiplied
+by the eGRID electric allocation factor. Missing allocation can use the 2021
+plant-rate fallback; otherwise it remains unresolved.
+
+The county lookup additionally requires:
+
+```text
+data/raw/counties/cb_2023_us_county_500k.zip
+data/raw/egrid/egrid2023_subregions.zip
+data/raw/egrid/egrid2023_multiple_subregions.zip
+```
+
+Both EPA boundary files are required so the lookup can flag areas where multiple
+subregions may apply. Download them from [EPA's 2023 mapping files](https://www.epa.gov/egrid/egrid-mapping-files),
+or save them directly:
 
 ```sh
-uv pip install --python .venv/bin/python openpyxl==3.1.5
+curl -fL https://www.epa.gov/system/files/other-files/2025-01/egrid2023_subregions.zip -o data/raw/egrid/egrid2023_subregions.zip
+curl -fL https://www.epa.gov/system/files/other-files/2025-01/egrid2023_multiple_subregions.zip -o data/raw/egrid/egrid2023_multiple_subregions.zip
+```
+
+### Prepare subregion results
+
+With `.venv` set up as above, install the project dependencies and run:
+
+```sh
+uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python scripts/prepare_fabric_inputs.py
 .venv/bin/python scripts/run_fabric_obi.py
 ```
 
-The first script prepares pollutant rates and annual masses; the second calculates
-OBI. Use `--data-dir` on the first script or `--input`, `--fabric-archive` and
-`--output` on the second to override default paths.
+The first script prepares 22 subregions × 3 pollutants, retaining rates in lb/MWh
+and g/kWh, modeled facility emissions in kg, source details, and NH₃ fallback
+coverage. The second uses the bundled, unmodified FABRIC operational functions
+and characterization factors to calculate OBI and normalize it across those
+22 subregions. AK, HI, and Puerto Rico subregions are excluded.
 
-### Outputs
+**Current local-data limitation:** the audited source files leave **328 plants
+unresolved across the 22 subregions**, even after the 2021 plant-rate fallback.
+Under the selected policy, preparation exits with code 2 and does not produce
+new subregion inputs. Resolve the source/matching gaps identified in the audit
+and rerun preparation before running the OBI calculation or requesting county
+scores. No missing NH₃ values are silently filled with zero or extrapolated from
+other plants. The lookup currently reports that prepared results are unavailable;
+there is no valid nationwide score table from these files yet.
 
-- `data/processed/fabric_state_inputs.csv`: pollutant rates in lb/MWh and g/kWh,
-  annual emissions in kg, facility assumptions and source details.
-- `data/processed/fabric_state_biodiversity.csv`: `US State` and `OBI`, with one row
-  per state plus DC, with raw `OBI` in **species·yr for one facility operating year**
-  and a 0–1 `normalized_score`.
-- `data/processed/fabric_state_biodiversity.metadata.json`: source hashes, units
-  and limitations.
+Preparation writes these diagnostic files even when NH₃ remains unresolved:
 
-Outputs cover all 50 states and DC; omit Alaska and Hawaii for CONUS mapping.
-Puerto Rico is excluded. Raw and processed data are ignored by Git.
+- `data/processed/fabric_nh3_plant_audit.csv`: plant IDs/names, subregions,
+  generation, combustion heat, NH₃ source, electricity-allocated mass, and matching
+  method. `nh3_source=unresolved` identifies records needing attention.
+- `data/processed/fabric_nh3_coverage.json`: per-subregion counts and unresolved
+  plant IDs.
 
-### Limitations
+After successful preparation and calculation, outputs are:
 
-- NOx and SO₂ rates are from **2023**; NH₃ uses a **draft 2021 proxy** whose
-  descriptive headers say NH₃ but field codes say PM2.5. This uncertainty is
-  flagged in the outputs.
-- SO₂ is used as a proxy for FABRIC's SOx input.
-- State generation averages do not account for interstate electricity trade or
-  differences between locations within a state.
+- `data/processed/fabric_subregion_inputs.csv` and `.metadata.json`: factors,
+  source hashes, NH₃ coverage, and the plant-audit hash.
+- `data/processed/fabric_subregion_biodiversity.csv`: `subregion`, raw `OBI` in
+  **species·yr per facility operating year**, and `normalized_score`.
+- `data/processed/fabric_subregion_biodiversity.metadata.json`: model/input/output
+  hashes, units, normalization bounds, preparation provenance, and limitations.
+
+The previous `fabric_state_*` files are legacy outputs and are no longer read by
+these scripts. Raw and processed data remain ignored by Git. Use `--data-dir` on
+preparation, or `--input`, `--fabric-archive`, and `--output` on the OBI calculator
+to override paths. Keep the plant audit alongside the prepared inputs/results;
+stale or mismatched provenance is rejected.
+
+### Look up a county
+
+Once valid subregion results exist, use a FIPS code or county name:
+
+```sh
+.venv/bin/python scripts/biodiversity.py 49035
+.venv/bin/python scripts/biodiversity.py "Salt Lake County" --state UT
+.venv/bin/python scripts/biodiversity.py 49035 --json
+```
+
+Salt Lake County's geographic assignment is **NWPP**. Its numerical score is
+available only after the NH₃ gaps are resolved and the preparation steps succeed.
+
+Use `--data-dir /path/to/data` for a different data directory, `--counties` for
+another Census boundary file, `--input` for a prepared biodiversity CSV with its
+metadata, and `--subregions` / `--multiple-subregions` for EPA boundary overrides.
+If the supplying utility establishes a different subregion, explicitly select it:
+
+```sh
+.venv/bin/python scripts/biodiversity.py 49035 --subregion NWPP --json
+```
+
+### Output and limitations
+
+The default county output is one **0–1 suitability score**. `--json` adds raw OBI,
+units, year, normalization bounds, county identifiers, selected and primary
+subregions, override status, lookup point, mapping distance/method, multiple-region
+flag, boundary repair counts, NH₃ coverage, source paths, and caveats. Warnings go
+to stderr; errors exit with code 2. A lookup creates no output file.
+
+- Assignment uses the county's EPSG:5070 centroid, with an interior-point fallback
+  if the centroid lies outside the county. Counties may span several subregions;
+  this is a point-based proxy rather than a county-wide weighted average.
+- Points outside primary boundaries use the nearest subregion within **50 km**,
+  with a warning. Use `--max-distance-km 0` to require polygon containment.
+  Primary polygon ties use smallest area, then subregion code, with a warning.
+- EPA's boundaries are representational. The multiple-subregion layer flags
+  potentially ambiguous supply; confirm the utility and use `--subregion` when
+  appropriate. Official polygon self-intersections are repaired while preserving
+  polygon structure; repair counts are included in JSON.
+- Factors describe **regional generation**, not fully traced consumption.
+  Electricity imports between subregions and transmission losses are not modeled.
+- The NH₃ inventory may omit unreported processes even within matched plants.
+  Historical crosswalks and draft **2021** fallback rates introduce uncertainty;
+  fallback masses are estimates scaled using 2023 generation, not 2023 observations.
+- Plants with no reported combustion heat and known noncombustion generation,
+  storage, or no annual generating activity are treated as having no combustion
+  NH₃. Active geothermal plants require NEI or fallback data. Unknown active
+  thermal plants remain unresolved.
 - OBI covers electricity-related pollution, excluding hardware and site habitat
-  impacts. FABRIC assumes zero operational freshwater ecotoxicity and uses
-  characterization factors that do not capture local ecosystem sensitivity.
+  impacts. It is not the combined OBI/MoBI biodiversity factor. FABRIC assumes
+  zero operational freshwater ecotoxicity and uses characterization factors that
+  do not capture local ecosystem sensitivity.
+
+Tests use synthetic emissions fixtures, plus the local model/boundaries when
+available. Synthetic values are not written into production datasets:
+
+```sh
+.venv/bin/python -m unittest discover -s tests
+```
 
 ## County water stress
 
