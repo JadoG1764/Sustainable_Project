@@ -157,6 +157,7 @@ def main(argv=None):
         "source_caveats": [
             "NOx/SO2: eGRID2023; NH3: 2023 NEI with flagged draft 2021 plant-rate fallbacks",
             "eGRID SO2 is used as the FABRIC SOx proxy",
+            "Unresolved plant NH3 is assumed zero; OBI may be underestimated",
             "Subregion generation mix; electricity imports and line losses are not modeled",
             "Operational freshwater ecotoxicity is zero under the bundled FABRIC assumption",
         ],

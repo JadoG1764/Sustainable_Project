@@ -1,7 +1,7 @@
 """Prepare CONUS eGRID subregion electricity factors for FABRIC.
 
 SO2/NOx: eGRID2023. NH3: 2023 NEI generation processes, with explicitly
-identified 2021 eGRID plant-rate fallbacks. Missing operating plants fail.
+identified 2021 eGRID plant-rate and unit-heat fallbacks. Unresolved NH3 is zero.
 """
 
 import argparse
@@ -113,6 +113,78 @@ def load_nh3_fallback(path):
     return rates, crosswalk
 
 
+def load_heat_proxies(egrid_path, supplement, plants):
+    """Estimate from matching 2021 unit emissions and 2023 unadjusted heat.
+
+    Require every active 2023 combustion unit to match one 2021 unit with
+    unchanged prime mover and primary fuel. Apply current CHP allocation once.
+    """
+    prior = defaultdict(list)
+    for row in workbook_rows(supplement, '2021 NH3 Unit-level Data'):
+        if row['YEAR'] != 2021:
+            raise ValueError('Unexpected year in 2021 NH3 unit sheet')
+        prior[(identifier(row['ORISPL']), identifier(row['UNITID']))].append(row)
+    current = defaultdict(list)
+    for row in workbook_rows(egrid_path, 'UNT23'):
+        code = identifier(row['ORISPL'])
+        if code in plants and row['HTIAN'] is not None and float(row['HTIAN']) > 0:
+            current[code].append(row)
+    result = {}
+    for code, rows in current.items():
+        allocation = plants[code]['ELCALLOC'] if plants[code]['CHPFLAG'] == 'Yes' else 1
+        if allocation is None:
+            continue
+        allocation = nonnegative(allocation, f'{code}/ELCALLOC')
+        if allocation > 1:
+            raise ValueError(f'{code}: electric allocation greater than one')
+        total = 0.0
+        for row in rows:
+            candidates = [r for r in prior[(code, identifier(row['UNITID']))]
+                          if r['FUELU1'] == row['FUELU1'] and r['PRMVR'] == row['PRMVR']
+                          and r['NH3AN'] is not None and r['HTIAN'] is not None
+                          and float(r['HTIAN']) > 0]
+            if len(candidates) != 1:
+                break
+            old = candidates[0]
+            total += (nonnegative(old['NH3AN'], f'{code}/2021 NH3')
+                      * nonnegative(row['HTIAN'], f'{code}/2023 heat')
+                      / nonnegative(old['HTIAN'], f'{code}/2021 heat'))
+        else:
+            result[code] = total * allocation
+    return result
+
+
+def load_reviewed_frs_processes(path, plants):
+    """Recover unambiguous FRS-linked generation and waste-to-energy processes.
+
+    Facility links are not sufficient for arbitrary industrial SCCs. Restrict
+    waste processes to municipal waste generation; retain every process identity.
+    """
+    grouped = defaultdict(list)
+    with path.open(newline='', encoding='utf-8') as handle:
+        for row in csv.DictReader(handle):
+            code = row['plant_code']
+            if code not in plants or row['POLL'] != 'NH3' or row['CALC_YEAR'] != '2023':
+                raise ValueError(f'Invalid reviewed FRS process for plant {code}')
+            grouped[code].append(row)
+    totals = {}
+    for code, rows in grouped.items():
+        # Reject ambiguous multi-plant or multi-facility links entirely.
+        if any(r['oris_count_sharing_eis'] != '1' for r in rows):
+            continue
+        if len({r['FACILITY_ID'] for r in rows}) != 1:
+            continue
+        if not all(r['SCC'].startswith(('101', '201')) or
+                   (plants[code]['PLPRMFL'] == 'MSW' and r['SCC'].startswith(('501', '503')))
+                   for r in rows):
+            continue
+        identities = [(r['FACILITY_ID'], r['UNIT_ID'], r['REL_POINT_ID'], r['PROCESS_ID']) for r in rows]
+        if len(set(identities)) != len(identities):
+            raise ValueError(f'{code}: duplicate reviewed NEI process')
+        totals[code] = sum(nonnegative(r['ANN_VALUE'], f'{code}/NEI NH3') for r in rows)
+    return totals
+
+
 def read_nei_nh3(path):
     """Stream the FF10 inventory without unpacking its multi-GB CSV."""
     with zipfile.ZipFile(path) as archive:
@@ -199,7 +271,8 @@ def match_nei_nh3(rows, plants, units, crosswalk):
     return totals, methods, dict(counts)
 
 
-def build_nh3(plants, observed, methods, fallback):
+def build_nh3(plants, observed, methods, fallback, heat_proxies=None):
+    heat_proxies = heat_proxies or {}
     audit = []
     for code, plant in sorted(plants.items()):
         generation = float(plant['PLNGENAN'] or 0)
@@ -219,6 +292,10 @@ def build_nh3(plants, observed, methods, fallback):
         elif fallback.get(code) is not None and generation > 0:
             mass = fallback[code] * generation / 2000
             source = 'egrid_2021_plant_rate_proxy'
+        elif code in heat_proxies:
+            mass, source = heat_proxies[code], 'egrid_2021_unit_heat_proxy'
+        if source == 'unresolved':
+            mass = 0.0  # Explicit missing-data assumption, not a measured zero.
         audit.append({
             'plant_code': code, 'plant_name': plant['PNAME'],
             'subregion': plant['SUBRGN'], 'generation_mwh': generation,
@@ -230,11 +307,6 @@ def build_nh3(plants, observed, methods, fallback):
 
 
 def prepare_inputs(regions, audit):
-    unresolved = [row for row in audit if row['nh3_source'] == 'unresolved']
-    if unresolved:
-        examples = ', '.join(f"{r['plant_code']} ({r['plant_name']})" for r in unresolved[:8])
-        raise ValueError(f"{len(unresolved)} plants have unresolved NH3; no inputs written. "
-                         f"See fabric_nh3_plant_audit.csv. Examples: {examples}")
     records = []
     for code, region in sorted(regions.items()):
         selected = [row for row in audit if row['subregion'] == code]
@@ -243,14 +315,14 @@ def prepare_inputs(regions, audit):
         for pollutant, rate in {'NOx': region['SRNOXRTA'], 'SO2': region['SRSO2RTA'],
                                 'NH3': total * 2000 / generation}.items():
             nh3 = pollutant == 'NH3'
-            proxies = [row for row in selected if row['nh3_source'] == 'egrid_2021_plant_rate_proxy']
+            proxies = [row for row in selected if row['nh3_source'] in {'egrid_2021_plant_rate_proxy', 'egrid_2021_unit_heat_proxy'}]
             records.append({
                 'subregion': code, 'subregion_name': region['SRNAME'],
                 'pollutant': pollutant, 'fabric_pollutant': 'SOx' if pollutant == 'SO2' else pollutant,
                 'source_year': '2023;2021' if nh3 and proxies else '2023',
                 'source_file': f'{NEI_FILE};{NH3_FALLBACK_FILE};{EGRID_FILE}' if nh3 else EGRID_FILE,
-                'source_sheet': 'FF10_POINT;2021 NH3 Plant-level Data;PLNT23;SRL23' if nh3 else 'SRL23',
-                'source_field': 'ANN_VALUE;PLNH3RTA;ELCALLOC;SRNGENAN' if nh3 else {'NOx': 'SRNOXRTA', 'SO2': 'SRSO2RTA'}[pollutant],
+                'source_sheet': 'FF10_POINT;2021 NH3 Plant-level Data;2021 NH3 Unit-level Data;UNT23;PLNT23;SRL23' if nh3 else 'SRL23',
+                'source_field': 'ANN_VALUE;PLNH3RTA;NH3AN;HTIAN;ELCALLOC;SRNGENAN' if nh3 else {'NOx': 'SRNOXRTA', 'SO2': 'SRSO2RTA'}[pollutant],
                 'capacity_mw': CAPACITY_MW, 'average_load_fraction': AVERAGE_LOAD,
                 'hours_per_year': HOURS_PER_YEAR, 'annual_energy_mwh': ANNUAL_ENERGY_MWH,
                 'rate_lb_per_mwh': rate, 'rate_g_per_kwh': rate * KG_PER_LB,
@@ -258,10 +330,11 @@ def prepare_inputs(regions, audit):
                 'subregion_generation_mwh': generation,
                 'nh3_nei_plants': sum(r['nh3_source'] == 'nei_2023' for r in selected) if nh3 else '',
                 'nh3_proxy_plants': len(proxies) if nh3 else '',
+                'nh3_unresolved_zero_plants': sum(r['nh3_source'] == 'unresolved' for r in selected) if nh3 else '',
                 'nh3_proxy_generation_fraction': sum(max(0, r['generation_mwh']) for r in proxies) / generation if nh3 else '',
                 'notes': ('2023 NEI reported generation-process totals; CHP electricity allocation; '
-                          '2021 plant-rate proxies scaled by 2023 generation; see plant audit; '
-                          'unreported processes within matched plants may remain missing') if nh3 else (
+                          '2021 plant-rate or unit heat proxies; see plant audit; '
+                          'unresolved plants assigned zero NH3; unreported processes may remain missing') if nh3 else (
                               'SO2 used as proxy for FABRIC SOx' if pollutant == 'SO2' else ''),
             })
     return records
@@ -290,14 +363,25 @@ def main(argv=None):
         fallback, crosswalk = load_nh3_fallback(supplement)
         print('Reading 2023 NEI NH3 records (streaming the point archive)...', file=sys.stderr)
         observed, methods, counts = match_nei_nh3(read_nei_nh3(nei), plants, units, crosswalk)
-        audit = build_nh3(plants, observed, methods, fallback)
+        reviewed_path = data / 'processed/fabric_nh3_recovery/verified_local_2023_nh3_processes.csv'
+        if not reviewed_path.exists():
+            print(f'warning: reviewed FRS process extract not found: {reviewed_path}; '
+                  'additional matches will be unavailable', file=sys.stderr)
+        if reviewed_path.exists():
+            for code, mass in load_reviewed_frs_processes(reviewed_path, plants).items():
+                # A plant already matched by the core process join must not be double counted.
+                if code not in observed:
+                    observed[code] = mass
+                    methods[code].add('reviewed_frs_electric_generation_process')
+        heat_proxies = load_heat_proxies(egrid, supplement, plants)
+        audit = build_nh3(plants, observed, methods, fallback, heat_proxies)
         output_dir = data / 'processed'
         write_csv(output_dir / 'fabric_nh3_plant_audit.csv', audit)
         coverage = {
             code: {
                 'plants': len(selected := [r for r in audit if r['subregion'] == code]),
                 'nei_plants': sum(r['nh3_source'] == 'nei_2023' for r in selected),
-                'proxy_plants': sum(r['nh3_source'] == 'egrid_2021_plant_rate_proxy' for r in selected),
+                'proxy_plants': sum(r['nh3_source'] in {'egrid_2021_plant_rate_proxy', 'egrid_2021_unit_heat_proxy'} for r in selected),
                 'unresolved_plants': [r['plant_code'] for r in selected if r['nh3_source'] == 'unresolved'],
             } for code in sorted(regions)
         }
@@ -307,16 +391,18 @@ def main(argv=None):
         write_csv(output, records)
         metadata = {
             'reference_year': 2023, 'geography': '22 CONUS eGRID subregions',
-            'nh3_policy': 'NEI 2023 then draft eGRID2021 plant-rate proxy; unresolved plants fail',
+            'nh3_policy': 'NEI 2023 then draft 2021 matched-unit heat proxy or plant-rate proxy; unresolved plant NH3 set to zero',
             'nei_matching': counts,
+            'reviewed_frs_process_sha256': hashlib.sha256(reviewed_path.read_bytes()).hexdigest() if reviewed_path.exists() else None,
             'nh3_coverage': coverage,
             'sources': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (egrid, nei, supplement)},
             'input_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
             'plant_audit_sha256': hashlib.sha256((output_dir / 'fabric_nh3_plant_audit.csv').read_bytes()).hexdigest(),
             'caveats': ['Generation-based; inter-subregion imports and line losses are not modeled',
                         'Historical EIS unit crosswalk; matched NEI inventories can omit unreported processes',
+                        'Unresolved plants are assigned zero NH3; this can underestimate emissions and OBI',
                         'Zero combustion heat is treated as no combustion NH3, except geothermal',
-                        'Draft 2021 plant-rate fallbacks are estimates, not 2023 NH3 observations'],
+                        'Draft 2021 unit-heat and plant-rate fallbacks are estimates, not 2023 NH3 observations'],
         }
         output.with_suffix('.metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:

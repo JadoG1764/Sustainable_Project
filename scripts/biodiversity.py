@@ -62,8 +62,7 @@ def load_biodiversity(path):
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError('Subregion biodiversity results are missing. Run prepare_fabric_inputs.py '
-                                'and run_fabric_obi.py first; unresolved NH3 blocks preparation. '
-                                'Inspect data/processed/fabric_nh3_plant_audit.csv for gaps.')
+                                'and run_fabric_obi.py first.')
     metadata = json.loads(path.with_suffix('.metadata.json').read_text())
     if metadata.get('output_sha256') != hashlib.sha256(path.read_bytes()).hexdigest():
         raise ValueError('Biodiversity metadata does not match the CSV; rebuild the results')
@@ -96,8 +95,8 @@ def load_biodiversity(path):
     if set(coverage) != CONUS_SUBREGIONS:
         raise ValueError('Biodiversity results lack complete NH3 coverage metadata')
     for code, row in coverage.items():
-        if row.get('unresolved_plants') != [] or not isinstance(row.get('proxy_plants'), int):
-            raise ValueError(f'{code}: unresolved or invalid NH3 coverage metadata')
+        if not isinstance(row.get('unresolved_plants'), list) or not isinstance(row.get('proxy_plants'), int):
+            raise ValueError(f'{code}: invalid NH3 coverage metadata')
     return values, metadata
 
 
@@ -200,6 +199,8 @@ def main(argv=None):
     if result['possible_multiple_subregions'] or len(result['candidate_subregions']) > 1:
         print('warning: multiple eGRID subregions may supply this location; '
               'check the utility and use --subregion if known. See --json.', file=sys.stderr)
+    if result['nh3_coverage']['unresolved_plants']:
+        print('warning: unresolved plant NH3 is assumed zero; this may underestimate OBI. See --json.', file=sys.stderr)
     if result['nh3_coverage']['proxy_plants']:
         print('warning: selected subregion includes draft 2021 NH3 plant-rate fallbacks; '
               'see --json and the plant audit.', file=sys.stderr)

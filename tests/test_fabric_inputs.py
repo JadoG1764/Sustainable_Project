@@ -74,9 +74,15 @@ class Nh3Tests(unittest.TestCase):
         self.assertEqual([r['nh3_source'] for r in rows],
                          ['no_reported_combustion', 'unresolved', 'unresolved'])
 
-    def test_unresolved_plant_blocks_inputs(self):
-        with self.assertRaisesRegex(ValueError, 'unresolved NH3'):
-            prep.prepare_inputs({}, prep.build_nh3({'1': plant()}, {}, {}, {}))
+    def test_unresolved_plant_is_zero_but_remains_flagged(self):
+        audit = prep.build_nh3({'1': plant()}, {}, {}, {})
+        self.assertEqual(audit[0]['nh3_source'], 'unresolved')
+        self.assertEqual(audit[0]['electricity_nh3_short_tons'], 0)
+        regions = {'NWPP': {'SRNAME': 'Northwest', 'SRNGENAN': 1000,
+                            'SRNOXRTA': 2, 'SRSO2RTA': 1}}
+        row = next(r for r in prep.prepare_inputs(regions, audit) if r['pollutant'] == 'NH3')
+        self.assertEqual(row['rate_g_per_kwh'], 0)
+        self.assertEqual(row['nh3_unresolved_zero_plants'], 1)
 
     def test_region_denominator_chp_proxy_and_mass_conversion(self):
         regions = {'NWPP': {'SRNAME': 'Northwest', 'SRNGENAN': 2000,
@@ -107,6 +113,44 @@ class Nh3Tests(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         list(prep.read_nei_nh3(path))
+
+
+class AllocationRecoveryTests(unittest.TestCase):
+    def test_heat_proxy_scales_matched_unit_heat_and_applies_chp_once(self):
+        from unittest.mock import patch
+        current = [{'ORISPL': '1', 'UNITID': 'A', 'HTIAN': 200,
+                    'FUELU1': 'NG', 'PRMVR': 'CT'}]
+        prior = [{'YEAR': 2021, 'ORISPL': '1', 'UNITID': 'A', 'HTIAN': 100,
+                  'FUELU1': 'NG', 'PRMVR': 'CT', 'NH3AN': 2}]
+        def source(path, sheet):
+            return iter(prior if sheet == '2021 NH3 Unit-level Data' else current)
+        plants = {'1': plant(CHPFLAG='Yes', ELCALLOC=.25)}
+        with patch.object(prep, 'workbook_rows', side_effect=source):
+            self.assertEqual(prep.load_heat_proxies(None, None, plants)['1'], 1)
+            current.append({'ORISPL': '1', 'UNITID': 'B', 'HTIAN': 1,
+                            'FUELU1': 'NG', 'PRMVR': 'CT'})
+            self.assertEqual(prep.load_heat_proxies(None, None, plants), {})
+            current.pop()
+            current[0]['FUELU1'] = 'DFO'
+            self.assertEqual(prep.load_heat_proxies(None, None, plants), {})
+
+    def test_reviewed_frs_waste_process_chp_and_ambiguous_sites(self):
+        row = {'plant_code': '1', 'POLL': 'NH3', 'CALC_YEAR': '2023',
+               'oris_count_sharing_eis': '1', 'FACILITY_ID': '10', 'UNIT_ID': '20',
+               'REL_POINT_ID': '30', 'PROCESS_ID': '40', 'SCC': '50100105', 'ANN_VALUE': '5.22'}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'process.csv'
+            prep.write_csv(path, [row])
+            plants = {'1': plant(PLPRMFL='MSW', CHPFLAG='Yes', ELCALLOC=.241191)}
+            observed = prep.load_reviewed_frs_processes(path, plants)
+            self.assertAlmostEqual(prep.build_nh3(plants, observed, {}, {})[0]['electricity_nh3_short_tons'], 1.25901702)
+            prep.write_csv(path, [{**row, 'oris_count_sharing_eis': '2'}])
+            self.assertEqual(prep.load_reviewed_frs_processes(path, plants), {})
+            prep.write_csv(path, [{**row, 'SCC': '30600801'}])
+            self.assertEqual(prep.load_reviewed_frs_processes(path, plants), {})
+            prep.write_csv(path, [row, row])
+            with self.assertRaisesRegex(ValueError, 'duplicate'):
+                prep.load_reviewed_frs_processes(path, plants)
 
 
 class FabricRunnerTests(unittest.TestCase):
@@ -167,13 +211,14 @@ class FabricPreparationIntegrationTests(unittest.TestCase):
         fields = ['YEAR', 'ORISPL', *plant().keys()]
         sheet('PLNT23', fields, [dict(YEAR=2023, ORISPL=str(i+1), **plant(SUBRGN=c))
                                  for i, c in enumerate(regions)])
-        sheet('UNT23', ['YEAR', 'ORISPL', 'UNITID'],
+        sheet('UNT23', ['YEAR', 'ORISPL', 'UNITID', 'HTIAN'],
               [dict(YEAR=2023, ORISPL=str(i+1), UNITID='A') for i, c in enumerate(regions)])
         workbook.save(egrid / prep.EGRID_FILE)
         workbook = Workbook()
         workbook.remove(workbook.active)
         sheet('2021 NH3 Plant-level Data', ['YEAR', 'ORISPL', 'PLNH3RTA'],
               [dict(YEAR=2021, ORISPL=str(i+1), PLNH3RTA=.2) for i in range(1, len(regions))])
+        sheet('2021 NH3 Unit-level Data', ['YEAR', 'ORISPL', 'UNITID', 'FUELU1', 'PRMVR', 'NH3AN', 'HTIAN'], [])
         sheet('eGRID-NEI Crosswalk', ['PSTATABB', 'ORISPL', 'UNITID', 'EISFID', 'EISUID'], [])
         workbook.save(egrid / prep.NH3_FALLBACK_FILE)
         output = io.StringIO()

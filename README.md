@@ -114,7 +114,7 @@ The emissions sources are:
 | SOx | eGRID2023 `SRL23.SRSO2RTA`, using SO₂ as the SOx proxy |
 | NOx | eGRID2023 `SRL23.SRNOXRTA` |
 | NH₃ | 2023 NEI point-source NH₃ matched to electricity-generation plants; electricity-allocated mass divided by eGRID2023 `SRL23.SRNGENAN` |
-| Missing plant NH₃ | Draft eGRID2021 `2021 NH3 Plant-level Data.PLNH3RTA`, multiplied by the plant's 2023 generation; individually flagged |
+| Missing plant NH₃ | Draft eGRID2021 plant output rates scaled by 2023 generation; where unavailable, matched 2021 unit NH₃/heat factors scaled by 2023 unit heat and current CHP allocation |
 
 Download [eGRID2023 Revision 2](https://www.epa.gov/egrid/detailed-data),
 the [eGRID2021 NH₃ supplement](https://www.epa.gov/egrid/egrid-related-materials),
@@ -131,6 +131,24 @@ Other industrial processes require a generation-unit match; ambiguous facility
 crosswalks are not spread across plants. For CHP plants, NEI masses are multiplied
 by the eGRID electric allocation factor. Missing allocation can use the 2021
 plant-rate fallback; otherwise it remains unresolved.
+
+The optional reviewed process extract below contains the plant-to-EIS links
+recovered during the NH₃ research. When present, preparation uses unambiguous
+single-facility links for electric-generation SCCs and municipal-waste processes
+at MSW plants, then applies the 2023 CHP electricity allocation once. Other
+industrial processes and multi-plant links remain unresolved. The CSV is ignored
+by Git and is derived from the EPA FRS and 2023 NEI files:
+
+```text
+data/processed/fabric_nh3_recovery/verified_local_2023_nh3_processes.csv
+```
+
+For a unit-heat fallback, every operating 2023 combustion unit must have exactly
+one 2021 NH₃ unit with matching plant code, unit ID, primary fuel, and prime mover.
+The 2021 unit emissions per MMBtu are multiplied by 2023 unit heat input; the
+current CHP electric allocation factor is then applied once. The result is a
+2021-based estimate, not a 2023 measurement. If any unit or CHP allocation is
+missing, the fallback remains unresolved.
 
 The county lookup additionally requires:
 
@@ -165,14 +183,11 @@ coverage. The second uses the bundled, unmodified FABRIC operational functions
 and characterization factors to calculate OBI and normalize it across those
 22 subregions. AK, HI, and Puerto Rico subregions are excluded.
 
-**Current local-data limitation:** the audited source files leave **328 plants
-unresolved across the 22 subregions**, even after the 2021 plant-rate fallback.
-Under the selected policy, preparation exits with code 2 and does not produce
-new subregion inputs. Resolve the source/matching gaps identified in the audit
-and rerun preparation before running the OBI calculation or requesting county
-scores. No missing NH₃ values are silently filled with zero or extrapolated from
-other plants. The lookup currently reports that prepared results are unavailable;
-there is no valid nationwide score table from these files yet.
+**NH₃ assumption:** plants without a resolved NH₃ value are assigned **zero**
+when calculating subregion factors. The current local inputs have 226 such plants
+across the 22 subregions. These are missing-data placeholders, not measured zeros;
+they can underestimate NH₃ emissions and biodiversity impact. The plant audit
+and coverage metadata identify every affected plant and subregion.
 
 Preparation writes these diagnostic files even when NH₃ remains unresolved:
 
@@ -207,8 +222,8 @@ Once valid subregion results exist, use a FIPS code or county name:
 .venv/bin/python scripts/biodiversity.py 49035 --json
 ```
 
-Salt Lake County's geographic assignment is **NWPP**. Its numerical score is
-available only after the NH₃ gaps are resolved and the preparation steps succeed.
+Salt Lake County's geographic assignment is **NWPP**. Its score includes the
+zero assumption for any unresolved plants in that subregion.
 
 Use `--data-dir /path/to/data` for a different data directory, `--counties` for
 another Census boundary file, `--input` for a prepared biodiversity CSV with its
@@ -240,12 +255,12 @@ to stderr; errors exit with code 2. A lookup creates no output file.
 - Factors describe **regional generation**, not fully traced consumption.
   Electricity imports between subregions and transmission losses are not modeled.
 - The NH₃ inventory may omit unreported processes even within matched plants.
-  Historical crosswalks and draft **2021** fallback rates introduce uncertainty;
-  fallback masses are estimates scaled using 2023 generation, not 2023 observations.
+  Historical crosswalks and draft **2021** fallback rates and unit heat factors introduce uncertainty;
+  fallback masses use 2023 generation or unit heat and are estimates, not 2023 observations.
 - Plants with no reported combustion heat and known noncombustion generation,
   storage, or no annual generating activity are treated as having no combustion
   NH₃. Active geothermal plants require NEI or fallback data. Unknown active
-  thermal plants remain unresolved.
+  thermal plants remain flagged as unresolved and contribute zero NH₃.
 - OBI covers electricity-related pollution, excluding hardware and site habitat
   impacts. It is not the combined OBI/MoBI biodiversity factor. FABRIC assumes
   zero operational freshwater ecotoxicity and uses characterization factors that

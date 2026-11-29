@@ -76,7 +76,7 @@ class CountyBiodiversityTests(unittest.TestCase):
             self.lookup()
 
     def test_county_cli_default_json_name_and_fips_agree(self):
-        coverage = {c: {'unresolved_plants': [], 'proxy_plants': 1} for c in bio.CONUS_SUBREGIONS}
+        coverage = {c: {'unresolved_plants': ['123'], 'proxy_plants': 1} for c in bio.CONUS_SUBREGIONS}
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             audit = root / 'fabric_nh3_plant_audit.csv'
@@ -94,6 +94,7 @@ class CountyBiodiversityTests(unittest.TestCase):
                     self.assertEqual(bio.main(['49035', *args]), 0)
                 self.assertEqual(stdout.getvalue().strip(), '0.5')
                 self.assertIn('2021', stderr.getvalue())
+                self.assertIn('assumed zero', stderr.getvalue())
                 stdout = io.StringIO()
                 with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
                     bio.main(['Salt Lake County', '--state', 'UT', '--json', *args])
