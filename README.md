@@ -2,6 +2,60 @@
 
 Research tools for environmentally sustainable datacenter siting.
 
+The current implementation provides four county metric CLIs, a weighted combined
+county score, and a separate static H3 zone/carbon map. Protected-land exclusions,
+MoBI habitat scoring, a combined H3 suitability map, and an interactive interface
+remain unimplemented. [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) records the
+broader research design; [TODO.md](TODO.md) tracks unresolved water-data work.
+
+## Setup and shared county inputs
+
+Run from the repository root with Python 3.12 (used for validation) and `uv` installed:
+
+```sh
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m unittest discover -s tests
+```
+
+Raw and processed datasets are ignored by Git and must be supplied separately;
+installing dependencies does not download them. The required files are listed
+under each metric below. Biodiversity also requires the preparation steps below.
+Tests use temporary synthetic data, with optional checks against local files;
+no network access is required.
+
+All four metrics resolve county names and five-digit FIPS through
+`scripts/county_resolution.py`. Names match Census `NAME` or `NAMELSAD` exactly,
+ignoring case and repeated whitespace, and require `--state`. A name such as
+Baltimore may identify both a county and a city; use the full Census label or FIPS.
+A supplied state must agree with the FIPS. Water uses **2020 boundaries** to match
+AWARE-US; the other metrics default to **2023 boundaries**. In particular, changed
+Connecticut county equivalents cannot be combined by substituting one vintage's
+FIPS for another.
+
+Each metric accepts these flags:
+
+| Flag | Meaning |
+|---|---|
+| `-h`, `--help` | Show usage and supported options. |
+| `--state XX` | Two-letter CONUS state abbreviation; required for county names. |
+| `--data-dir PATH` | Data root; defaults to this repository's `data/` directory. |
+| `--counties PATH` | Override Census county boundaries, preserving the metric's identifier vintage. |
+| `--json` | Include raw values, normalization, and source/mapping details. |
+
+Metric-specific flags are:
+
+| Metric | Flags and defaults |
+|---|---|
+| Carbon | `--max-distance-km 50` (0 requires polygon containment). |
+| Biodiversity | `--input PATH`, `--subregions PATH`, `--multiple-subregions PATH`, `--subregion CODE`, `--max-distance-km 50`. |
+| Water | `--plant-counties PATH` (default `lookups/ferc_plant_counties.csv`), `--allow-unresolved true\|false` (default `false`, case-insensitive). |
+| Infrastructure | `--min-voltage-kv 115`, `--max-distance-km 50` (both positive). |
+
+`--allow-unresolved` is supported by water stress and the combined-score CLI only;
+the former compatibility flag was removed from the other three metrics because it
+had no effect. Biodiversity's explicit zero-NH₃ assumption is described below.
+
 ## Normalization
 
 Carbon, water, and biodiversity use `(maximum - value) / (maximum - minimum)`,
@@ -23,6 +77,9 @@ the observed scores across the loaded CONUS counties. JSON retains both scores.
 consumption-based lifecycle carbon intensity** of an Electricity Maps zone.
 CONUS includes the 48 contiguous states and DC.
 
+Data sources are Electricity Maps 2023 yearly carbon intensity and zone service-area
+boundaries, together with U.S. Census 2023 county boundaries.
+
 ### Inputs
 
 Provide a **five-digit county FIPS code**, preserving leading zeros, or a
@@ -38,13 +95,6 @@ data/raw/counties/cb_2023_us_county_500k.zip
 ```
 
 ### Run
-
-With `uv` installed, run from the repository root:
-
-```sh
-uv venv .venv
-uv pip install --python .venv/bin/python geopandas==1.2.0
-```
 
 Example: get carbon intensity for **Salt Lake County, Utah** (FIPS `49035`):
 
@@ -91,6 +141,10 @@ Index (OBI) of its eGRID subregion**, then reports a normalized suitability scor
 Higher is better. OBI represents electricity-related pollution from a **100 MW
 datacenter at 70% average load**: 70 MW × 8,760 h = **613,200 MWh per year**.
 This is total facility consumption; no additional PUE multiplier is applied.
+
+Data sources are EPA eGRID2023 Revision 2 rates and subregion boundaries, 2023 NEI
+point emissions and reviewed FRS links, the draft eGRID2021 NH₃ supplement, bundled
+FABRIC functions and characterization factors, and U.S. Census 2023 counties.
 
 ### Inputs and sources
 
@@ -169,10 +223,9 @@ curl -fL https://www.epa.gov/system/files/other-files/2025-01/egrid2023_multiple
 
 ### Prepare subregion results
 
-With `.venv` set up as above, install the project dependencies and run:
+With dependencies installed as above, prepare the biodiversity inputs and results:
 
 ```sh
-uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python scripts/prepare_fabric_inputs.py
 .venv/bin/python scripts/run_fabric_obi.py
 ```
@@ -266,18 +319,15 @@ to stderr; errors exit with code 2. A lookup creates no output file.
   zero operational freshwater ecotoxicity and uses characterization factors that
   do not capture local ecosystem sensitivity.
 
-Tests use synthetic emissions fixtures, plus the local model/boundaries when
-available. Synthetic values are not written into production datasets:
-
-```sh
-.venv/bin/python -m unittest discover -s tests
-```
-
 ## County water stress
 
 `scripts/water_stress.py` calculates **50% site AWARE-US factor + 50% grid factor**
 for a CONUS county. The script reports a normalized suitability score; the raw
 AWARE-US factor is not a datacenter water footprint.
+
+Data sources are AWARE-US county factors, 2023 EIA cooling-water Summary records,
+eGRID2023 plant records, Electricity Maps 2023 power flows and zone boundaries,
+FERC/EIA-860 plant mapping evidence, and U.S. Census 2020 counties.
 
 ### Inputs
 
@@ -321,12 +371,6 @@ The calculation uses TEPC; operator and balancing authority are separate fields.
 
 ### Run
 
-With `uv` and `.venv` set up as above, run from the repository root:
-
-```sh
-uv pip install --python .venv/bin/python openpyxl==3.1.5
-```
-
 Example: look up water stress for **Salt Lake County, Utah** (FIPS `49035`):
 
 ```sh
@@ -339,7 +383,10 @@ Alternatively, use the county name and request detailed JSON:
 .venv/bin/python scripts/water_stress.py "Salt Lake County" --state UT --json
 ```
 
-To exclude plants whose county/grid assignment or EIA consumption is missing:
+With the supplied snapshot, the strict Salt Lake lookup above fails because
+unresolved plant authorities may affect its direct-import grids. See the
+[unresolved plant review](TODO.md) and its linked CSV for the open records.
+To omit unresolved grid assignments or missing/incomplete cooling consumption:
 
 ```sh
 .venv/bin/python scripts/water_stress.py 49035 --allow-unresolved true --json
@@ -356,11 +403,7 @@ fail.
 
 Use `--data-dir /path/to/data` for another data folder or `--counties` for county
 boundaries matching the AWARE-US identifiers. Use `--plant-counties` to supply a
-different verified plant/county mapping. Run tests with:
-
-```sh
-.venv/bin/python -m unittest discover -s tests
-```
+different verified plant/county mapping.
 
 ### Outputs
 
@@ -389,7 +432,9 @@ unchanged. Imports are traced one hop only.
   authorities use the same screen. Missing county mappings or zone coverage fail
   explicitly because relevance cannot be established.
 - Missing consumption values cause an error by default; `--allow-unresolved true`
-  omits the affected plants. Duplicate EIA system/month rows and Canadian imports
+  omits the affected plants. A plant assigned to a required zone but missing its
+  AWARE-US county factor still fails in permissive mode. Duplicate EIA system/month
+  rows and Canadian imports
   without source data still cause errors when required for a lookup.
 - County centroids must lie inside the county and exactly one zone. There is no
   nearest-zone, alternate-point, or overlapping-zone substitution. Plant grid
@@ -405,6 +450,10 @@ unchanged. Imports are traced one hop only.
   systems are rejected by default or omitted with `--allow-unresolved true`, never
   annualized. Zero total water weights are
   undefined and cause an error.
+- Normalization covers only calculable counties, not all CONUS counties. The
+  local permissive Salt Lake lookup currently includes **368** counties and excludes
+  **2,740**; these counts depend on the input snapshot and options. Scores therefore
+  describe the available subset, and resolving gaps can change every county's score.
 - Annual source averages and proportional exports approximate the supplied grid
   mix. The fixed 50/50 blend expresses equal importance of site and grid stress,
   not their shares of a datacenter's actual water consumption.
@@ -414,6 +463,9 @@ unchanged. Imports are traced one hop only.
 `scripts/infrastructure.py` outputs a **0–1 infrastructure suitability score** for a
 CONUS county. Higher is better: the score measures proximity to the nearest
 qualifying transmission line, using only features explicitly marked **`IN SERVICE`**.
+
+Data sources are the local `Electric_Power_Transmission_Lines` GeoJSON snapshot
+and U.S. Census 2023 county boundaries.
 
 ### Inputs
 
@@ -467,8 +519,9 @@ the repository root:
 .venv/bin/python scripts/infrastructure.py 49035
 ```
 
-Expected output for **Salt Lake County, Utah**, using the supplied snapshot and
-2023 county boundaries: `0.42783243474674626` (approximately **0.4278324**).
+Expected normalized output for **Salt Lake County, Utah**, using the supplied
+snapshot and 2023 boundaries: approximately **0.4278328**; JSON also reports the
+raw distance suitability score, approximately **0.4278324**.
 
 Alternatively, use the county name or request detailed JSON:
 
@@ -489,28 +542,27 @@ uses the chosen distance cutoff in place of 50; the voltage flag changes which
 lines qualify, rather than changing the facility's assumed power consumption.
 
 Use `--data-dir /path/to/data` for another data folder or `--counties` for another
-Census county boundary file. Run tests with:
-
-```sh
-.venv/bin/python -m unittest discover -s tests
-```
+Census county boundary file.
 
 ### Outputs
 
-The default output is one floating-point **score between 0 and 1**, calculated as:
+The default output is the raw distance suitability score min-max normalized
+across all loaded counties, with 1 for an equal range. The **raw** score is:
 
 ```text
 score = max(0, 1 - distance_to_nearest_qualifying_line_km / 50)
 ```
 
-A point on a qualifying line scores **1.0**, 25 km away scores **0.5**, and a point
-50 km or farther away scores **0.0**. Distance is measured to the closest point on
+Before normalization, a point on a qualifying line scores **1.0**, 25 km away
+scores **0.5**, and a point 50 km or farther away scores **0.0**. Distance is
+measured to the closest point on
 the entire line geometry, including multipart linework. County boundaries and line
 coordinates are projected to **EPSG:5070** before measuring distance in meters.
 The county's projected centroid is used, with an interior-point fallback if that
 centroid lies outside the county, matching the carbon-intensity lookup convention.
 
-`--json` adds county identifiers, score, distance in km, voltage threshold in kV,
+`--json` adds county identifiers, raw and normalized scores, normalization bounds,
+distance in km, voltage threshold in kV,
 distance cutoff, nearest line ID and voltage, qualifying-feature count, lookup
 point, point-selection method, projection and source paths. Tied nearest lines use
 the lowest `OBJECTID_1`. No output file is created. Invalid inputs or an empty set
@@ -543,7 +595,7 @@ not silently assigned zero.
   lines can change results. County identifiers must match the boundary vintage;
   Alaska, Hawaii and territories are excluded, as in carbon intensity.
 
-### Combined county suitability score
+## Combined county suitability score
 
 Combine the four normalized metric scores using the weights in `metric_weights.json`:
 
@@ -552,4 +604,43 @@ Combine the four normalized metric scores using the weights in `metric_weights.j
 .venv/bin/python scripts/county_combined_score.py "Salt Lake County" --state UT --allow-unresolved true
 ```
 
-The weights default to equal values and can be changed to any finite, nonnegative values with a positive total. The script divides by their total, so they need not sum to one. The unresolved-input option is forwarded to each metric; currently it affects water stress only. Warnings and errors from the metric scripts are printed separately from the combined score.
+The weights default to equal values and can be changed to any finite,
+nonnegative values with a finite, positive total. The script divides by their
+total, so they need not sum to one. The unresolved-input option is forwarded only
+to water stress. Warnings and errors go to stderr, separately from the combined
+score on stdout.
+
+The combined CLI accepts `county`, `--state`, `--allow-unresolved true|false`, and
+`--help`; it uses each metric's default data paths and prints one weighted score.
+It does not accept the individual metrics' path overrides or `--json`. All four
+metrics run even if a weight is zero. A failed metric prevents a combined result;
+with the current local snapshot, Salt Lake requires `--allow-unresolved true`.
+Counties must exist in both the 2020 and 2023 county datasets.
+
+## Supporting data and map tools
+
+These scripts operate independently of the county combined score:
+
+| Script | Usage and outputs |
+|---|---|
+| `fill_aware_us.py` | `[data_dir]` (default `./data`); reads `raw/aware_us/AWARE_US_CF.xlsx` and 2020 counties, writes `processed/aware_us_county_filled.csv`. |
+| `prepare_fabric_inputs.py` | `--data-dir PATH`; writes subregion factors, metadata, and the NH₃ plant audit/coverage. |
+| `run_fabric_obi.py` | `--input PATH`, `--fabric-archive PATH`, `--output PATH`; defaults to the paths in the biodiversity section. |
+| `collect_fabric_nh3_candidates.py` | `--data-dir PATH`; reads `plant_recovery_review.csv` and `verified_local_2023_nh3_processes.csv` in `processed/fabric_nh3_recovery/`, writes research candidate CSVs and metadata there. |
+| `zone_map.py` | `[data_dir] [h3_resolution]` (defaults `./data`, `6`); writes `processed/h3_res<R>_zones.parquet` and `processed/zone_map_res<R>.png`. |
+
+For example, prepare county water factors or rebuild the standalone static map:
+
+```sh
+.venv/bin/python scripts/fill_aware_us.py data
+.venv/bin/python scripts/zone_map.py data 6
+```
+
+The gap-fill utility propagates means from touching counties, then uses the three
+nearest known county centroids for remaining gaps; it fills annual and monthly
+columns and records the method. These inferred factors carry no measured local
+coverage guarantee. The map assigns uncovered cell centers to the nearest zone
+without the county carbon CLI's 50 km limit, and displays carbon alongside zone
+assignments; it does not apply land exclusions or combine the four metrics.
+Research NH₃ candidate tables require separate local review inputs and are not
+automatically substituted into production biodiversity data.
