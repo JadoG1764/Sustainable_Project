@@ -13,6 +13,7 @@ DEFAULT_WEIGHTS = Path(__file__).resolve().parent.parent / "metric_weights.json"
 
 
 def load_weights(path):
+    """Require exactly four finite, nonnegative metric weights with a positive sum."""
     with path.open(encoding="utf-8") as source:
         weights = json.load(source)
     if not isinstance(weights, dict) or set(weights) != set(METRICS):
@@ -20,16 +21,18 @@ def load_weights(path):
     for name, value in weights.items():
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
             raise ValueError(f"weight for {name} must be a finite, nonnegative number")
-    if not math.isfinite(sum(weights.values())) or sum(weights.values()) <= 0:
+    total = sum(weights.values())
+    if not math.isfinite(total) or total <= 0:
         raise ValueError("weights must have a finite, positive sum")
     return weights
 
 
 def metric_score(name, county, state, allow_unresolved):
+    """Run one metric, preserving stderr, and validate its normalized JSON score."""
     command = [sys.executable, str(Path(__file__).resolve().parent / f"{name}.py"), county, "--json"]
     if state:
         command.extend(["--state", state])
-    if allow_unresolved:
+    if name == "water_stress" and allow_unresolved:
         command.extend(["--allow-unresolved", "true"])
     result = subprocess.run(command, stdout=subprocess.PIPE, text=True, check=False)
     if result.returncode:
@@ -44,6 +47,7 @@ def metric_score(name, county, state, allow_unresolved):
 
 
 def main(argv=None):
+    """Combine four county suitability scores using the configured metric weights."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("county", help="Five-digit county FIPS, or county name with --state")
     parser.add_argument("--state", help="Two-letter CONUS state abbreviation")

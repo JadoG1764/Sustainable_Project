@@ -15,12 +15,13 @@ import sys
 import geopandas as gpd
 from shapely import make_valid
 
-from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, load_counties, select_county
+from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, county_point, load_counties, select_county
 from normalization import suitability
 from prepare_fabric_inputs import CONUS_SUBREGIONS
 
 
 def load_boundaries(path, multiple=False):
+    """Validate and project EPA polygons, repairing invalid polygon topology."""
     path = Path(path).resolve()
     if not path.is_file():
         raise FileNotFoundError(f'eGRID boundary file not found: {path}')
@@ -59,6 +60,7 @@ def load_boundaries(path, multiple=False):
 
 
 def load_biodiversity(path):
+    """Validate the 22-subregion OBI CSV, its hash, scores, and NH3 coverage."""
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError('Subregion biodiversity results are missing. Run prepare_fabric_inputs.py '
@@ -102,20 +104,13 @@ def load_biodiversity(path):
 
 def county_biodiversity(county, county_crs, subregions, multiple, values,
                         max_distance_km=50.0, subregion_override=None):
+    """Assign a county point to a subregion and return OBI with mapping provenance."""
     if not math.isfinite(max_distance_km) or max_distance_km < 0:
         raise ValueError('Maximum distance must be finite and nonnegative')
     for frame in (subregions, multiple):
         if frame.crs is None or frame.crs.to_epsg() != ALBERS or frame.empty:
             raise ValueError('eGRID boundaries must be nonempty and projected to EPSG:5070')
-    geometry = county.geometry
-    if county_crs is None or geometry is None or geometry.is_empty or not geometry.is_valid:
-        raise ValueError('County geometry must be valid and have a CRS')
-    geometry = gpd.GeoSeries([geometry], crs=county_crs).to_crs(ALBERS).iloc[0]
-    point = geometry.centroid
-    point_method = 'centroid'
-    if not geometry.covers(point):
-        point = geometry.representative_point()
-        point_method = 'interior_point'
+    point, point_method = county_point(county, county_crs)
     candidates = subregions[subregions.geometry.covers(point)]
     method, distance = 'point_in_subregion', 0.0
     if candidates.empty:
@@ -154,6 +149,7 @@ def county_biodiversity(county, county_crs, subregions, multiple, values,
 
 
 def main(argv=None):
+    """Parse command-line inputs and run the biodiversity workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('county', help='Five-digit CONUS county FIPS, or name with --state')
     parser.add_argument('--state', help='Two-letter CONUS state abbreviation')
@@ -167,8 +163,6 @@ def main(argv=None):
     parser.add_argument('--max-distance-km', type=float, default=50.0,
                         help='Maximum nearest-subregion fallback (default 50; 0 requires containment)')
     parser.add_argument('--json', action='store_true', help='Include raw OBI, sources and mapping details')
-    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"],
-                        default="false", help="Compatibility option; this metric has no unresolved-plant handling")
     args = parser.parse_args(argv)
     paths = {
         'biodiversity': args.input or args.data_dir / 'processed/fabric_subregion_biodiversity.csv',
@@ -204,7 +198,7 @@ def main(argv=None):
     if result['nh3_coverage']['unresolved_plants']:
         print('warning: unresolved plant NH3 is assumed zero; this may underestimate OBI. See --json.', file=sys.stderr)
     if result['nh3_coverage']['proxy_plants']:
-        print('warning: selected subregion includes draft 2021 NH3 plant-rate fallbacks; '
+        print('warning: selected subregion includes draft 2021 NH3 plant-rate or unit-heat fallbacks; '
               'see --json and the plant audit.', file=sys.stderr)
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))

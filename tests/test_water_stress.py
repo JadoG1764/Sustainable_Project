@@ -103,6 +103,16 @@ class WaterStressTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ws.load_aware(self.aware)
 
+    def test_cooling_cache_keeps_unfiltered_records_for_later_zones(self):
+        self.cooling_rows += [[2, "B", 2023, month, 3] for month in range(1, 13)]
+        self.write_cooling()
+        cache = {}
+        with patch.object(ws, 'read_cooling_excel', wraps=ws.read_cooling_excel) as read:
+            self.assertEqual(ws.load_cooling(self.cooling, {1}, cache=cache), {1: 12})
+            self.assertEqual(ws.load_cooling(self.cooling, {2}, cache=cache), {2: 36})
+            read.assert_called_once()
+        self.assertEqual(len(cache['cooling']), 24)
+
     def test_cooling_sums_system_months_not_withdrawals_or_generators(self):
         self.cooling_rows += [[1, "B", 2023, month, 3] for month in range(1, 13)]
         self.write_cooling()

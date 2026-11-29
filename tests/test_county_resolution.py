@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 import geopandas as gpd
-from shapely.geometry import box
+from shapely.geometry import Point, Polygon, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import biodiversity
@@ -22,6 +22,22 @@ class CountyResolutionTests(unittest.TestCase):
             with self.subTest(metric=metric.__name__):
                 self.assertIs(metric.load_counties, cr.load_counties)
                 self.assertIs(metric.select_county, cr.select_county)
+
+    def test_county_point_preserves_strict_water_policy(self):
+        geometry = box(0, 0, 100, 100).difference(box(10, 10, 90, 90))
+        county = gpd.GeoDataFrame(geometry=[geometry], crs=5070).iloc[0]
+        point, method = cr.county_point(county, 5070)
+        self.assertTrue(geometry.covers(point))
+        self.assertEqual(method, 'interior_point')
+        with self.assertRaisesRegex(ValueError, 'no alternate point'):
+            cr.county_point(county, 5070, allow_interior=False)
+        for invalid in (None, Polygon(), Point(0, 0)):
+            county.geometry = invalid
+            with self.subTest(geometry=invalid), self.assertRaises(ValueError):
+                cr.county_point(county, 5070)
+        county.geometry = geometry
+        with self.assertRaises(ValueError):
+            cr.county_point(county, None)
 
     def test_loader_preserves_identifiers_and_filters_nonconus(self):
         counties = gpd.GeoDataFrame({

@@ -31,6 +31,7 @@ NEI_FIELDS = ('FACILITY_ID', 'UNIT_ID', 'REL_POINT_ID', 'PROCESS_ID', 'SCC',
 
 
 def nonnegative(value, label):
+    """Coerce a source cell to a finite, nonnegative number; reject booleans."""
     if isinstance(value, bool):
         raise ValueError(f'{label}: invalid number')
     number = float(value)
@@ -40,6 +41,7 @@ def nonnegative(value, label):
 
 
 def identifier(value):
+    """Normalize source identifiers while preserving text and removing numeric .0."""
     if value is None:
         return ''
     if isinstance(value, float) and value.is_integer():
@@ -48,6 +50,7 @@ def identifier(value):
 
 
 def workbook_rows(path, sheet):
+    """Yield named eGRID rows after its two header rows, closing the workbook."""
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
         rows = workbook[sheet].iter_rows(values_only=True)
@@ -61,6 +64,7 @@ def workbook_rows(path, sheet):
 
 
 def load_egrid(path):
+    """Load 2023 CONUS subregions, plants, and units; reconcile generation totals."""
     regions = {}
     for row in workbook_rows(path, 'SRL23'):
         code = row['SUBRGN']
@@ -96,6 +100,7 @@ def load_egrid(path):
 
 
 def load_nh3_fallback(path):
+    """Load draft 2021 plant NH3 rates and the historical EIS-to-eGRID unit crosswalk."""
     rates = {}
     for row in workbook_rows(path, '2021 NH3 Plant-level Data'):
         if row['YEAR'] != 2021:
@@ -272,6 +277,9 @@ def match_nei_nh3(rows, plants, units, crosswalk):
 
 
 def build_nh3(plants, observed, methods, fallback, heat_proxies=None):
+    """Audit plant NH3 using NEI, noncombustion zero, plant rate, then heat proxy.
+
+    Apply current CHP allocation to NEI; unresolved mass is explicitly set to zero."""
     heat_proxies = heat_proxies or {}
     audit = []
     for code, plant in sorted(plants.items()):
@@ -307,15 +315,17 @@ def build_nh3(plants, observed, methods, fallback, heat_proxies=None):
 
 
 def prepare_inputs(regions, audit):
+    """Build regional pollutant rates and annual facility masses with NH3 provenance."""
     records = []
     for code, region in sorted(regions.items()):
         selected = [row for row in audit if row['subregion'] == code]
         total = sum(row['electricity_nh3_short_tons'] for row in selected)
         generation = region['SRNGENAN']
+        proxies = [row for row in selected if row['nh3_source'] in {
+            'egrid_2021_plant_rate_proxy', 'egrid_2021_unit_heat_proxy'}]
         for pollutant, rate in {'NOx': region['SRNOXRTA'], 'SO2': region['SRSO2RTA'],
                                 'NH3': total * 2000 / generation}.items():
             nh3 = pollutant == 'NH3'
-            proxies = [row for row in selected if row['nh3_source'] in {'egrid_2021_plant_rate_proxy', 'egrid_2021_unit_heat_proxy'}]
             records.append({
                 'subregion': code, 'subregion_name': region['SRNAME'],
                 'pollutant': pollutant, 'fabric_pollutant': 'SOx' if pollutant == 'SO2' else pollutant,
@@ -341,6 +351,7 @@ def prepare_inputs(regions, audit):
 
 
 def write_csv(path, rows):
+    """Write a nonempty table with its first row defining the CSV columns."""
     if not rows:
         raise ValueError('Cannot write an empty table')
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -351,6 +362,7 @@ def write_csv(path, rows):
 
 
 def main(argv=None):
+    """Prepare subregion emissions inputs, plant audit, and provenance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir', type=Path, default=Path(__file__).resolve().parents[1] / 'data')
     args = parser.parse_args(argv)
@@ -367,7 +379,7 @@ def main(argv=None):
         if not reviewed_path.exists():
             print(f'warning: reviewed FRS process extract not found: {reviewed_path}; '
                   'additional matches will be unavailable', file=sys.stderr)
-        if reviewed_path.exists():
+        else:
             for code, mass in load_reviewed_frs_processes(reviewed_path, plants).items():
                 # A plant already matched by the core process join must not be double counted.
                 if code not in observed:
@@ -391,7 +403,7 @@ def main(argv=None):
         write_csv(output, records)
         metadata = {
             'reference_year': 2023, 'geography': '22 CONUS eGRID subregions',
-            'nh3_policy': 'NEI 2023 then draft 2021 matched-unit heat proxy or plant-rate proxy; unresolved plant NH3 set to zero',
+            'nh3_policy': 'NEI 2023 then draft 2021 plant-rate proxy or matched-unit heat proxy; unresolved plant NH3 set to zero',
             'nei_matching': counts,
             'reviewed_frs_process_sha256': hashlib.sha256(reviewed_path.read_bytes()).hexdigest() if reviewed_path.exists() else None,
             'nh3_coverage': coverage,

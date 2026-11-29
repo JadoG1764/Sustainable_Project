@@ -61,3 +61,22 @@ def select_county(counties, county, state=None):
     if len(matches) != 1:
         raise ValueError(f"County {county!r} is ambiguous; use its five-digit FIPS or full Census label")
     return matches.iloc[0]
+
+
+def county_point(county, crs, allow_interior=True):
+    """Return an EPSG:5070 centroid and method, optionally using an interior point.
+
+    Water stress requires the centroid itself to lie inside the county; other
+    metrics allow a representative interior point for concave or island counties.
+    """
+    geometry = county.geometry
+    if (crs is None or geometry is None or geometry.is_empty or not geometry.is_valid
+            or geometry.geom_type not in ('Polygon', 'MultiPolygon')):
+        raise ValueError('County must have a CRS and a nonempty valid polygon')
+    geometry = gpd.GeoSeries([geometry], crs=crs).to_crs(ALBERS).iloc[0]
+    point = geometry.centroid
+    if geometry.covers(point):
+        return point, 'centroid'
+    if not allow_interior:
+        raise ValueError('County centroid lies outside county; no alternate point is substituted')
+    return geometry.representative_point(), 'interior_point'

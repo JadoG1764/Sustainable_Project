@@ -47,6 +47,7 @@ def load_fabric(archive_path):
 
 
 def read_inputs(path):
+    """Validate complete regional pollutant factors and consistent facility assumptions."""
     regions = {}
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
@@ -88,6 +89,7 @@ def read_inputs(path):
 
 
 def calculate_obi(fabric, pollutants):
+    """Calculate one facility-year of OBI using a subregion's constant emission rates."""
     # The upstream function selects hard-coded US factors using a year index.
     # Supply this subregion's constant factors in every slot, avoiding the upstream
     # year-offset ambiguity and retaining its original operational calculation.
@@ -110,6 +112,7 @@ def calculate_obi(fabric, pollutants):
 
 
 def main(argv=None):
+    """Validate prepared inputs and write regional OBI results with provenance."""
     data_dir = Path(__file__).resolve().parents[1] / "data"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=data_dir / "processed/fabric_subregion_inputs.csv")
@@ -155,7 +158,7 @@ def main(argv=None):
         "geography": "22 CONUS eGRID subregions",
         "year": 2023,
         "source_caveats": [
-            "NOx/SO2: eGRID2023; NH3: 2023 NEI with flagged draft 2021 plant-rate fallbacks",
+            "NOx/SO2: eGRID2023; NH3: 2023 NEI with flagged draft 2021 plant-rate and unit-heat fallbacks",
             "eGRID SO2 is used as the FABRIC SOx proxy",
             "Unresolved plant NH3 is assumed zero; OBI may be underestimated",
             "Subregion generation mix; electricity imports and line losses are not modeled",

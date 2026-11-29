@@ -12,13 +12,17 @@ import json
 import math
 from pathlib import Path
 
+from prepare_fabric_inputs import write_csv
+
 
 def load_csv(path):
+    """Read all rows of a UTF-8 research CSV as dictionaries."""
     with path.open(newline='', encoding='utf-8') as handle:
         return list(csv.DictReader(handle))
 
 
 def positive_number(value, label, zero=True):
+    """Parse a finite nonnegative number, optionally requiring a positive value."""
     number = float(value)
     if not math.isfinite(number) or number < 0 or (not zero and number == 0):
         raise ValueError(f'{label}: invalid nonnegative number')
@@ -26,6 +30,7 @@ def positive_number(value, label, zero=True):
 
 
 def collect(review, processes):
+    """Reconcile reviewed NEI processes and heat proxies into plant research candidates."""
     grouped = defaultdict(list)
     seen = set()
     for row in processes:
@@ -80,6 +85,7 @@ def collect(review, processes):
 
 
 def main():
+    """Write research candidate tables and provenance without changing model inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir', type=Path, default=Path(__file__).resolve().parents[1] / 'data')
     args = parser.parse_args()
@@ -88,13 +94,11 @@ def main():
     processes = directory / 'verified_local_2023_nh3_processes.csv'
     rows = collect(load_csv(review), load_csv(processes))
     output = directory / 'available_plant_nh3_candidates.csv'
-    with output.open('w', newline='', encoding='utf-8') as handle:
-        writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+    write_csv(output, rows)
     available = [row for row in rows if row['nei_2023_process_count']
                  or row['egrid_2021_heat_proxy_short_tons'] != '']
     subset = directory / 'available_plants_only.csv'
+    # An empty available subset still needs the complete review schema.
     with subset.open('w', newline='', encoding='utf-8') as handle:
         writer = csv.DictWriter(handle, fieldnames=rows[0].keys())
         writer.writeheader()
@@ -110,7 +114,7 @@ def main():
         'available_plants_only_sha256': hashlib.sha256(subset.read_bytes()).hexdigest(),
         'limitations': ['NEI facility matches are not verified electricity-process allocation or complete coverage',
                         '2021 heat proxies are estimates and require technology/CHP review',
-                        'This report does not replace fail-on-unresolved production inputs'],
+                        'This report does not replace production inputs or their explicit zero-NH3 assumption'],
     }
     output.with_suffix('.metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     print(json.dumps(metadata, indent=2))

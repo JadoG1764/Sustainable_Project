@@ -4,6 +4,7 @@ import math
 
 
 def suitability(value, minimum, maximum):
+    """Map a lower-is-better value to [0, 1], returning 1 for an equal range."""
     if not all(math.isfinite(float(x)) for x in (value, minimum, maximum)):
         raise ValueError('Normalization values must be finite')
     if maximum < minimum or not minimum <= value <= maximum:

@@ -14,13 +14,15 @@ import sys
 
 import geopandas as gpd
 
-from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, load_counties, select_county
+from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, county_point, load_counties, select_county
 from normalization import suitability
 
 
 YEAR = 2023
 
+
 def read_json(path):
+    """Read a local UTF-8 JSON source."""
     with Path(path).open(encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -90,15 +92,7 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
         raise ValueError("Maximum distance must be finite and nonnegative")
     if zones.crs is None or zones.crs.to_epsg() != ALBERS or zones.empty:
         raise ValueError("Zone boundaries must be nonempty and projected to EPSG:5070")
-    geometry = gpd.GeoSeries([county.geometry], crs=county_crs).to_crs(ALBERS).iloc[0]
-    if geometry is None or geometry.is_empty or not geometry.is_valid:
-        raise ValueError(f"{county['GEOID']}: empty or invalid county geometry")
-    point = geometry.centroid
-    point_method = "centroid"
-    if not geometry.covers(point):
-        point = geometry.representative_point()
-        point_method = "interior_point"
-
+    point, point_method = county_point(county, county_crs)
     candidates = zones[zones.geometry.covers(point)]
     distance_km = 0.0
     method = "point_in_zone"
@@ -138,6 +132,7 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
 
 
 def main(argv=None):
+    """Parse command-line inputs and run the carbon intensity workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("county", help="Five-digit county FIPS, or county name with --state")
     parser.add_argument("--state", help="Two-letter CONUS state abbreviation, e.g. UT")
@@ -146,8 +141,6 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="Include units, zone and mapping provenance")
     parser.add_argument("--max-distance-km", type=float, default=50.0,
                         help="Maximum nearest-zone fallback distance (default: 50; 0 disables it)")
-    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"],
-                        default="false", help="Compatibility option; this metric has no unresolved-plant handling")
     args = parser.parse_args(argv)
     county_path = args.counties or args.data_dir / "raw/counties/cb_2023_us_county_500k.zip"
     carbon_path = args.data_dir / "raw/electricitymaps/carbon_intensity_2023_yearly.json"

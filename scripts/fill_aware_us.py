@@ -21,6 +21,7 @@ CF_COLUMNS = ["annual_cf"] + [f"{m}_cf" for m in MONTHS]
 
 
 def load_aware(path):
+    """Read annual/monthly AWARE-US factors, treating negative sentinel values as gaps."""
     df = pd.read_excel(path, sheet_name="Data", header=None, skiprows=2, dtype={0: str})
     df = df.iloc[:, :16]
     df.columns = ["fips", "state", "county"] + CF_COLUMNS
@@ -31,12 +32,17 @@ def load_aware(path):
 
 
 def load_counties(path):
+    """Load CONUS 2020 county identifiers and geometry projected to EPSG:5070."""
     counties = gpd.read_file(f"zip://{path}")
     counties = counties[~counties["STATEFP"].isin(NON_CONUS_STATEFP)]
     return counties[["GEOID", "NAME", "STUSPS", "geometry"]].rename(columns={"GEOID": "fips"}).to_crs(5070)
 
 
 def fill_from_neighbors(gdf):
+    """Fill annual gaps from touching counties, then the nearest three known counties.
+
+    Each fill updates annual and monthly factors; newly filled counties can supply
+    later neighbors. Record whether each county used original or filled data."""
     neighbors = gpd.sjoin(gdf[["fips", "geometry"]], gdf[["fips", "geometry"]], predicate="touches")
     neighbors = neighbors[neighbors["fips_left"] != neighbors["fips_right"]]
     adjacency = neighbors.groupby("fips_left")["fips_right"].apply(list).to_dict()
@@ -68,6 +74,7 @@ def fill_from_neighbors(gdf):
 
 
 def main():
+    """Write the gap-filled AWARE-US county table and report fill-method counts."""
     data_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
     aware = load_aware(data_dir / "raw/aware_us/AWARE_US_CF.xlsx")
     counties = load_counties(data_dir / "raw/counties/cb_2020_us_county_500k.zip")

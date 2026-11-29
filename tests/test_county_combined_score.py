@@ -44,6 +44,10 @@ class CombinedScoreTests(unittest.TestCase):
             run.return_value.stdout = '{"normalized_score": 0.123456789}'
             self.assertEqual(combined.metric_score('water_stress', '49035', None, True), 0.123456789)
             self.assertEqual(run.call_args.args[0][-2:], ['--allow-unresolved', 'true'])
+            for name in ('carbon_intensity', 'biodiversity', 'infrastructure'):
+                combined.metric_score(name, '49035', 'UT', True)
+                self.assertNotIn('--allow-unresolved', run.call_args.args[0])
+                self.assertEqual(run.call_args.args[0][-2:], ['--state', 'UT'])
             run.return_value.stdout = '{"normalized_score": 1.1}'
             with self.assertRaises(ValueError):
                 combined.metric_score('water_stress', '49035', None, False)
