@@ -197,6 +197,8 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="Include units, zone and mapping provenance")
     parser.add_argument("--max-distance-km", type=float, default=50.0,
                         help="Maximum nearest-zone fallback distance (default: 50; 0 disables it)")
+    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"],
+                        default="false", help="Compatibility option; this metric has no unresolved-plant handling")
     args = parser.parse_args(argv)
     county_path = args.counties or args.data_dir / "raw/counties/cb_2023_us_county_500k.zip"
     carbon_path = args.data_dir / "raw/electricitymaps/carbon_intensity_2023_yearly.json"

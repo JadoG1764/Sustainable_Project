@@ -147,6 +147,8 @@ def main(argv=None):
                         help='Minimum qualifying line voltage in kV (default: 115)')
     parser.add_argument('--max-distance-km', type=float, default=DEFAULT_MAX_DISTANCE_KM,
                         help='Distance where the score reaches zero in km (default: 50)')
+    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"],
+                        default="false", help="Compatibility option; this metric has no unresolved-plant handling")
     args = parser.parse_args(argv)
     county_path = args.counties or args.data_dir / 'raw/counties/cb_2023_us_county_500k.zip'
     pages_dir = args.data_dir / 'raw/transmission/pages'

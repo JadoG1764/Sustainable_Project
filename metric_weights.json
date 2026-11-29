@@ -1,0 +1,6 @@
+{
+  "biodiversity": 0.25,
+  "carbon_intensity": 0.25,
+  "water_stress": 0.25,
+  "infrastructure": 0.25
+}

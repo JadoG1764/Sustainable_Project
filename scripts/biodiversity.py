@@ -167,6 +167,8 @@ def main(argv=None):
     parser.add_argument('--max-distance-km', type=float, default=50.0,
                         help='Maximum nearest-subregion fallback (default 50; 0 requires containment)')
     parser.add_argument('--json', action='store_true', help='Include raw OBI, sources and mapping details')
+    parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"],
+                        default="false", help="Compatibility option; this metric has no unresolved-plant handling")
     args = parser.parse_args(argv)
     paths = {
         'biodiversity': args.input or args.data_dir / 'processed/fabric_subregion_biodiversity.csv',

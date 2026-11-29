@@ -542,3 +542,14 @@ not silently assigned zero.
   conditions or a guaranteed 2023 in-service inventory. Missing pages or omitted
   lines can change results. County identifiers must match the boundary vintage;
   Alaska, Hawaii and territories are excluded, as in carbon intensity.
+
+### Combined county suitability score
+
+Combine the four normalized metric scores using the weights in `metric_weights.json`:
+
+```bash
+.venv/bin/python scripts/county_combined_score.py 49035
+.venv/bin/python scripts/county_combined_score.py "Salt Lake County" --state UT --allow-unresolved true
+```
+
+The weights default to equal values and can be changed to any finite, nonnegative values with a positive total. The script divides by their total, so they need not sum to one. The unresolved-input option is forwarded to each metric; currently it affects water stress only. Warnings and errors from the metric scripts are printed separately from the combined score.
