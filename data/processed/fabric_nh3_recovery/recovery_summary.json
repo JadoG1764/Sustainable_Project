@@ -1,0 +1,28 @@
+{
+  "plants_reviewed": 328,
+  "plants_with_verified_frs_links": 328,
+  "plants_with_verified_eis_links": 111,
+  "plants_with_local_2023_nh3_records_via_frs": 51,
+  "plants_with_single_plant_eis_nh3": 48,
+  "plants_with_echo_nh3_any_year": 71,
+  "plants_with_echo_nh3_2023": 54,
+  "plants_with_echo_tri_nh3_2023": 10,
+  "plants_with_2021_annual_nh3_mass": 99,
+  "plants_with_2021_heat_proxy": 89,
+  "status_counts": {
+    "verified_2023_NEI_facility_records_need_process_allocation_review": 51,
+    "older_plant_proxy_available_outside_current_2021_policy": 64,
+    "2021_same_plant_heat_proxy_available_requires_fallback_extension": 81,
+    "no_usable_annual_value_identified_in_reviewed_sources": 131,
+    "2023_ECHO_records_need_facility_and_power_allocation_review": 1
+  },
+  "frs_snapshot": {
+    "source_url": "https://ordsext.epa.gov/FLA/www3/state_files/national_combined.zip",
+    "last_modified": "2026-11-04T21:06:05Z",
+    "source_member": "NATIONAL_ENVIRONMENTAL_INTEREST_FILE.CSV",
+    "source_range": "207582316-306218708",
+    "source_member_crc32": "22aa18c6",
+    "saved_zip_sha256": "ecfd9fa55ee3705a2efd6905a34cbcda4d8f719cfde22fab39dfda41551a825f",
+    "retrieved_date": "2026-11-29"
+  }
+}

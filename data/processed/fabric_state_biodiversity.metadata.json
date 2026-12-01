@@ -1,0 +1,21 @@
+{
+  "model": "Bundled FABRIC calculate_operational_impacts + midpoint_to_endpoint (unmodified functions)",
+  "fabric_archive_sha256": "c67990711adb045eaeea86ef6c713a25a7281233b5a621afd0f4f1282476f1b9",
+  "input_file": "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/processed/fabric_state_inputs.csv",
+  "input_sha256": "f180391b1ca28198140878826335bbf53c17759bcfba1f29c15392047a0c32bc",
+  "period": "One non-leap operating year (8760 h)",
+  "OBI_units": "species·yr per facility operating year; absolute impact, not normalized",
+  "normalization": {
+    "minimum": 0.010186282794970436,
+    "maximum": 0.4996552248099461,
+    "scope": "50 states and DC",
+    "direction": "higher is better"
+  },
+  "geography": "50 states and DC; state abbreviations in US State column",
+  "source_caveats": [
+    "NOx/SO2 rates are 2023; NH3 uses the draft 2021 state proxy with inconsistent PM2.5 field codes",
+    "eGRID SO2 is used as the FABRIC SOx proxy",
+    "State generation mix; interstate electricity trade is not modeled",
+    "Operational freshwater ecotoxicity is zero under the bundled FABRIC assumption"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "review_rows": 328,
+  "unique_original_plant_codes": 328,
+  "echo_nei_2023_comparisons": 51,
+  "echo_nei_mass_mismatches": [],
+  "status_counts": {
+    "verified_2023_NEI_facility_records_need_process_allocation_review": 51,
+    "older_plant_proxy_available_outside_current_2021_policy": 64,
+    "2021_same_plant_heat_proxy_available_requires_fallback_extension": 81,
+    "no_usable_annual_value_identified_in_reviewed_sources": 131,
+    "2023_ECHO_records_need_facility_and_power_allocation_review": 1
+  }
+}

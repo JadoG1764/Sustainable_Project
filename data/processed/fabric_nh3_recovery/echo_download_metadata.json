@@ -1,0 +1,28 @@
+{
+  "programs": {
+    "TRIS": 22870,
+    "EIS": 104806
+  },
+  "years": {
+    "2015": 2380,
+    "2016": 2358,
+    "2017": 15568,
+    "2018": 2371,
+    "2019": 2339,
+    "2020": 24756,
+    "2021": 2244,
+    "2022": 2241,
+    "2023": 31626,
+    "2024": 2142,
+    "2014": 13827,
+    "2011": 13116,
+    "2008": 12708
+  },
+  "candidate_plant_count": 16,
+  "candidate_2023_plant_count": 4,
+  "candidate_2023_nei_plants": 4,
+  "candidate_2023_tri_plants": 1,
+  "download_url": "https://echo.epa.gov/files/echodownloads/POLL_RPT_COMBINED_EMISSIONS.zip",
+  "retrieved_date": "2026-11-29",
+  "sha256": "324bd9b386dc716ce99fc63dd7fa1e1f2e619ffbf1f26317e9e95f98d2a5aed8"
+}

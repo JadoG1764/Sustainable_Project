@@ -5,7 +5,8 @@ CLAUDE.local.md
 skills/
 
 # Raw and processed data (shared via Google Drive, not git)
-data/
+data/raw
+data/project_memory
 
 # Secrets (also covered by data/, kept explicit in case the file moves)
 secrets.env

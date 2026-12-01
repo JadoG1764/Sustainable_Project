@@ -1,0 +1,430 @@
+{
+  "model": "Bundled FABRIC calculate_operational_impacts + midpoint_to_endpoint (unmodified functions)",
+  "fabric_archive_sha256": "c67990711adb045eaeea86ef6c713a25a7281233b5a621afd0f4f1282476f1b9",
+  "input_file": "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/processed/fabric_subregion_inputs.csv",
+  "input_sha256": "848b9104337e7341f74fe498e4f68ad711a1c6f1d3774d6886da3001728a4317",
+  "output_sha256": "a9c575edf8f79ef60fbe8f65a036696a286a59324750259b2fc8d35466573dfa",
+  "period": "One non-leap operating year (8760 h)",
+  "OBI_units": "species·yr per facility operating year; absolute impact, not normalized",
+  "normalization": {
+    "minimum": 0.006062073126486071,
+    "maximum": 0.13530739554489254,
+    "scope": "22 CONUS eGRID subregions",
+    "direction": "higher is better"
+  },
+  "geography": "22 CONUS eGRID subregions",
+  "year": 2023,
+  "source_caveats": [
+    "NOx/SO2: eGRID2023; NH3: 2023 NEI with flagged draft 2021 plant-rate fallbacks",
+    "eGRID SO2 is used as the FABRIC SOx proxy",
+    "Unresolved plant NH3 is assumed zero; OBI may be underestimated",
+    "Subregion generation mix; electricity imports and line losses are not modeled",
+    "Operational freshwater ecotoxicity is zero under the bundled FABRIC assumption"
+  ],
+  "preparation": {
+    "reference_year": 2023,
+    "geography": "22 CONUS eGRID subregions",
+    "nh3_policy": "NEI 2023 then draft 2021 matched-unit heat proxy or plant-rate proxy; unresolved plant NH3 set to zero",
+    "nei_matching": {
+      "unmatched_or_non_generation_nh3_rows": 154026,
+      "matched_nh3_rows": 2844
+    },
+    "reviewed_frs_process_sha256": "b4f08b9991d3e655fd2c6ddd198bd84294af8c49beda381c3f5378d888a56131",
+    "nh3_coverage": {
+      "AZNM": {
+        "plants": 387,
+        "nei_plants": 30,
+        "proxy_plants": 77,
+        "unresolved_plants": [
+          "63491",
+          "65773"
+        ]
+      },
+      "CAMX": {
+        "plants": 1674,
+        "nei_plants": 74,
+        "proxy_plants": 326,
+        "unresolved_plants": [
+          "10623",
+          "50293",
+          "50388",
+          "50837",
+          "54327",
+          "57714",
+          "58303",
+          "63094",
+          "63490",
+          "64005",
+          "65361",
+          "65517",
+          "66142",
+          "66143",
+          "66145",
+          "66146",
+          "66148",
+          "66456",
+          "66458",
+          "66459",
+          "66472"
+        ]
+      },
+      "ERCT": {
+        "plants": 749,
+        "nei_plants": 59,
+        "proxy_plants": 174,
+        "unresolved_plants": [
+          "10154",
+          "54338",
+          "62548",
+          "64771",
+          "64773",
+          "64776",
+          "64777",
+          "64792",
+          "64798",
+          "64803",
+          "64804",
+          "64885",
+          "64887",
+          "64889",
+          "64891",
+          "64893",
+          "64900",
+          "64922",
+          "64923",
+          "64933",
+          "64935",
+          "64945",
+          "64948",
+          "64961",
+          "65373",
+          "65535",
+          "65536",
+          "65537",
+          "65538",
+          "65539",
+          "65540",
+          "65541",
+          "65542",
+          "65543",
+          "65544",
+          "65573",
+          "65574",
+          "65575",
+          "65576",
+          "65578",
+          "65579",
+          "65580",
+          "65581",
+          "66549",
+          "66550",
+          "66561",
+          "66562",
+          "66563",
+          "66564",
+          "66565",
+          "66566",
+          "66567",
+          "66593",
+          "66595",
+          "66596",
+          "66597",
+          "66612",
+          "66613",
+          "66614",
+          "66992",
+          "67309",
+          "67312",
+          "67313",
+          "67316",
+          "67318",
+          "67319",
+          "67381",
+          "67433",
+          "67434"
+        ]
+      },
+      "FRCC": {
+        "plants": 255,
+        "nei_plants": 31,
+        "proxy_plants": 61,
+        "unresolved_plants": [
+          "10062",
+          "50071",
+          "50629",
+          "50666",
+          "50875",
+          "50884",
+          "55192",
+          "66392",
+          "665",
+          "7954"
+        ]
+      },
+      "MROE": {
+        "plants": 124,
+        "nei_plants": 9,
+        "proxy_plants": 30,
+        "unresolved_plants": [
+          "66059"
+        ]
+      },
+      "MROW": {
+        "plants": 1363,
+        "nei_plants": 62,
+        "proxy_plants": 290,
+        "unresolved_plants": [
+          "10013",
+          "1186",
+          "1926",
+          "1934",
+          "2012",
+          "2244",
+          "2308",
+          "4107",
+          "54211",
+          "56517",
+          "65295",
+          "65405",
+          "7921",
+          "7922"
+        ]
+      },
+      "NEWE": {
+        "plants": 1274,
+        "nei_plants": 53,
+        "proxy_plants": 137,
+        "unresolved_plants": [
+          "50051",
+          "50365",
+          "50661",
+          "50873",
+          "50877",
+          "50880",
+          "50883",
+          "51026",
+          "54758",
+          "54937",
+          "59701",
+          "59967",
+          "61743",
+          "66018",
+          "66053",
+          "66151",
+          "66152",
+          "66455"
+        ]
+      },
+      "NWPP": {
+        "plants": 808,
+        "nei_plants": 30,
+        "proxy_plants": 122,
+        "unresolved_plants": [
+          "50630",
+          "57345",
+          "58109",
+          "58352",
+          "58591",
+          "61508",
+          "63365",
+          "65380"
+        ]
+      },
+      "NYCW": {
+        "plants": 108,
+        "nei_plants": 19,
+        "proxy_plants": 47,
+        "unresolved_plants": [
+          "50882",
+          "63544",
+          "63669",
+          "64747",
+          "66150",
+          "66457",
+          "66460"
+        ]
+      },
+      "NYLI": {
+        "plants": 67,
+        "nei_plants": 20,
+        "proxy_plants": 15,
+        "unresolved_plants": [
+          "10642",
+          "50649",
+          "51038",
+          "62447"
+        ]
+      },
+      "NYUP": {
+        "plants": 687,
+        "nei_plants": 16,
+        "proxy_plants": 51,
+        "unresolved_plants": [
+          "10503",
+          "10725",
+          "55155"
+        ]
+      },
+      "RFCE": {
+        "plants": 815,
+        "nei_plants": 77,
+        "proxy_plants": 139,
+        "unresolved_plants": [
+          "10629",
+          "10746",
+          "50215",
+          "50411",
+          "50657",
+          "50859",
+          "50885",
+          "50960",
+          "54625",
+          "54746",
+          "56038",
+          "63478",
+          "64241",
+          "65945",
+          "66393",
+          "66438",
+          "66443",
+          "66445",
+          "66446",
+          "66448",
+          "66450",
+          "66451",
+          "66454"
+        ]
+      },
+      "RFCM": {
+        "plants": 221,
+        "nei_plants": 18,
+        "proxy_plants": 85,
+        "unresolved_plants": [
+          "1853",
+          "1874",
+          "50860",
+          "63709",
+          "63977"
+        ]
+      },
+      "RFCW": {
+        "plants": 824,
+        "nei_plants": 90,
+        "proxy_plants": 215,
+        "unresolved_plants": [
+          "1037",
+          "10743",
+          "57893",
+          "58635",
+          "59794",
+          "60387",
+          "62926",
+          "63921",
+          "65400",
+          "65494",
+          "66434",
+          "66437",
+          "66444",
+          "66453",
+          "66464",
+          "67027"
+        ]
+      },
+      "RMPA": {
+        "plants": 310,
+        "nei_plants": 13,
+        "proxy_plants": 46,
+        "unresolved_plants": [
+          "65898"
+        ]
+      },
+      "SPNO": {
+        "plants": 203,
+        "nei_plants": 18,
+        "proxy_plants": 89,
+        "unresolved_plants": [
+          "1278",
+          "1327",
+          "65374",
+          "65512"
+        ]
+      },
+      "SPSO": {
+        "plants": 274,
+        "nei_plants": 16,
+        "proxy_plants": 80,
+        "unresolved_plants": [
+          "58108",
+          "60610",
+          "66175"
+        ]
+      },
+      "SRMV": {
+        "plants": 161,
+        "nei_plants": 19,
+        "proxy_plants": 65,
+        "unresolved_plants": [
+          "10593",
+          "55556"
+        ]
+      },
+      "SRMW": {
+        "plants": 243,
+        "nei_plants": 15,
+        "proxy_plants": 78,
+        "unresolved_plants": [
+          "56309",
+          "6563"
+        ]
+      },
+      "SRSO": {
+        "plants": 338,
+        "nei_plants": 27,
+        "proxy_plants": 90,
+        "unresolved_plants": [
+          "54839",
+          "56",
+          "66190",
+          "66991",
+          "753"
+        ]
+      },
+      "SRTV": {
+        "plants": 171,
+        "nei_plants": 26,
+        "proxy_plants": 41,
+        "unresolved_plants": [
+          "10252",
+          "50296",
+          "7883"
+        ]
+      },
+      "SRVC": {
+        "plants": 1273,
+        "nei_plants": 38,
+        "proxy_plants": 168,
+        "unresolved_plants": [
+          "50658",
+          "50663",
+          "52152",
+          "54998",
+          "57897"
+        ]
+      }
+    },
+    "sources": {
+      "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/raw/egrid/egrid2023_data_rev2.xlsx": "895cd81dd8662406189ad8adf5a2578dcb362cdb5cff7cca81b10ee6bd2447c6",
+      "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/raw/nei/SmokeFlatFile_POINT_20260720.zip": "6cc917efa157a4c7541289de66b55b3a3a0811e9bde3d8a5578555dad2d14415",
+      "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/raw/egrid/egrid2021-draft-nh3-emissions.xlsx": "32f4ba15958e10947ae98b2987c2bdb3c3a187838b3d323f7dea5be24f57a7cb"
+    },
+    "input_sha256": "848b9104337e7341f74fe498e4f68ad711a1c6f1d3774d6886da3001728a4317",
+    "plant_audit_sha256": "09307dd14359eca4da94cb4438ecc6b05ccbfd8d474b1eae81c712cab99c32a4",
+    "caveats": [
+      "Generation-based; inter-subregion imports and line losses are not modeled",
+      "Historical EIS unit crosswalk; matched NEI inventories can omit unreported processes",
+      "Unresolved plants are assigned zero NH3; this can underestimate emissions and OBI",
+      "Zero combustion heat is treated as no combustion NH3, except geothermal",
+      "Draft 2021 unit-heat and plant-rate fallbacks are estimates, not 2023 NH3 observations"
+    ]
+  }
+}

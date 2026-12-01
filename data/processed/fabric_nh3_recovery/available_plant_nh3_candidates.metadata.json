@@ -1,0 +1,18 @@
+{
+  "description": "Research candidates for the original unresolved plants; not production FABRIC inputs",
+  "plant_count": 328,
+  "plants_with_nei_2023_facility_data": 51,
+  "plants_with_egrid_2021_heat_proxy": 89,
+  "plants_with_either": 132,
+  "source_sha256": {
+    "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/processed/fabric_nh3_recovery/plant_recovery_review.csv": "8b8fc835a798c80c7cf426dea0a921f92035c3bd37e57756a1b5ac2b254dab4e",
+    "/Users/chandler/Documents/Education/CS4962/Sustainable_Project/data/processed/fabric_nh3_recovery/verified_local_2023_nh3_processes.csv": "b4f08b9991d3e655fd2c6ddd198bd84294af8c49beda381c3f5378d888a56131"
+  },
+  "output_sha256": "50af0cc5805a837949013072c5eefba31e367b705fbe0ef7b8e24195489dc63f",
+  "available_plants_only_sha256": "c47610abb7c1fd80c71e98959172a44551a9e2a5def65fc042cd83814127b17e",
+  "limitations": [
+    "NEI facility matches are not verified electricity-process allocation or complete coverage",
+    "2021 heat proxies are estimates and require technology/CHP review",
+    "This report does not replace fail-on-unresolved production inputs"
+  ]
+}

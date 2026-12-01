@@ -1,0 +1,13 @@
+{
+  "unresolved_plants_reviewed": 328,
+  "plants_with_frs_identifiers": 54,
+  "plants_with_linked_eis_identifiers": 30,
+  "plants_with_local_2023_nh3_processes": 6,
+  "plants_with_echo_nh3_any_year": 18,
+  "plants_with_echo_2023_nh3": 7,
+  "plants_with_echo_2023_nei_nh3": 6,
+  "plants_with_echo_2023_tri_nh3": 3,
+  "retrieved_date": "2026-11-29",
+  "download_url": "https://echo.epa.gov/files/echodownloads/frs_downloads.zip",
+  "sha256": "8d92a808cc5cb90a6d10210198f397d5b4ef80939d3201f32601731fa87b1c42"
+}

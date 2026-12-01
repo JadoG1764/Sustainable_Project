@@ -1,0 +1,329 @@
+plant_code,plant_name,active_heat_units_2023,units_with_same_id_2021_nh3_heat,matched_2023_heat_mmbtu,all_active_units_matched,unadjusted_heat_scaled_nh3_short_tons,note
+10013,Covanta Hennepin Energy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10062,Miami Dade County Resource Recovery Fac,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10118,Harrisburg Facility,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10154,Power Island,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10252,"Domtar Paper Co., LLC - Kingsport Mill",2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1037,Peru (IN),1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10435,Camden Resource Recovery Facility,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10503,Wheelabrator Hudson Falls,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10593,Agrilectric Power Partners Ltd,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10623,Civic Center,4,4,80893.0,True,0.019430181372549007,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10629,Wheelabrator Baltimore Refuse,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10642,Covanta Hempstead,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10643,Covanta Essex Company,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10646,Covanta Southeastern Connecticut Company,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10725,Selkirk Cogen Partners,3,3,1303917.958,True,1.7762108616919678,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10743,Morgantown Energy Facility,1,1,1748.304,True,0.0,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+10746,Covanta Delaware Valley,6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1130,Gas Turbine (IA),2,2,8518.0,True,0.03399089522606117,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1150,Indianola,2,2,4536.0,True,0.09766269922633825,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1160,Manning,6,6,2458.998,True,0.007025708571428565,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1186,Spencer Gas Turbine,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1194,Vinton,7,7,6456.001,True,0.0029023067948179275,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1261,Augusta Electric Plant No 1,8,8,111.99900000000002,True,0.00010336105462184867,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1278,Garnett Municipal,7,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1280,Goodland,8,8,2774.0,True,0.0009380476750700282,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1296,Kingman Municipal Power and Light Plant,6,6,8045.999000000001,True,0.0019326174068627436,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1299,Larned,6,6,1873.002,True,0.00535143428571428,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1313,Osage City,7,7,1802.002,True,0.0004328338137254903,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1320,Sabetha Power Plant,11,11,1435.001,True,0.003342048710784315,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1327,Stockton,5,4,148.371,False,0.00042391714285714197,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1328,Wamego,9,9,4208.001,True,0.0010107453382352954,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1358,Haefling,2,2,243.0,True,0.0009696862573295204,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1573,Morgantown,2,2,6384.9,True,0.1532375512335396,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1580,Easton,10,10,4565.001,True,0.013042859999999993,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1615,Nantucket Hybrid,1,1,1032.0,True,0.02221955590863779,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1725,Colfax,5,5,1346.0,True,0.003845714285714285,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1735,Oliver,5,5,418.0,True,0.0011942857142857113,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1737,Placid 12,5,5,1213.0,True,0.003465714285714283,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1739,Putnam (MI),5,5,2078.0,True,0.005937142857142851,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1744,Superior,4,4,2095.0,True,0.045106559717631875,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1746,Wilmot,5,5,3231.0,True,0.00923142857142857,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1853,Main Street (MI),6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1867,Zeeland,7,7,4308.0,True,0.0010347647058823535,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1874,Caro,6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1926,Red Wing,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1934,Wilmarth,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1970,Detroit Lakes,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1997,Mora,3,3,1335.0,True,0.0020927900826330495,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+1999,New Prague,5,5,7613.0,True,0.0018286127450980376,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2012,Springfield (MN),5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2082,Fairgrounds,1,1,2842.5,True,0.06120066634719298,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2244,North Denver,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2255,Nebraska City # 1,7,7,1759.9989999999998,True,0.000687446407563025,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2256,Syracuse # 2,2,2,79.0,True,1.8975490196078425e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2308,Tecumseh,5,5,1120.0,True,0.00026901960784313754,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2519,South Hampton,1,1,3332.0,True,0.07173988399959413,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2521,West Babylon Facility,1,1,734.0,True,0.0058990448517820164,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2783,Buxton,5,5,1797.0,True,0.005134285714285716,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2861,Niles,1,1,1076.1,True,0.023169054373338247,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+2937,Piqua Power Plant,2,2,4191.0,True,0.09023465001269479,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+30,Madelia,5,5,1135.0,True,0.0032428571428571367,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3109,Hamilton (PA),1,1,1795.0,True,0.03864738648837677,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3112,Orrtanna,1,1,2177.0,True,0.046872067066961745,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3113,Portland,1,1,9184.829,True,0.03665186196387522,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3114,Shawnee (PA),1,1,2059.0,True,0.04433145893012128,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3115,Titus,2,2,2589.0,True,0.05574266496847218,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3318,Hilton Head Gas Turbine Site,3,3,6090.2,True,0.1311255226693661,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3320,Myrtle Beach Gas Turbine Site,2,2,1946.1,True,0.041900656738178305,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3341,Clark (SD),1,1,120.0,True,0.00034285714285714177,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3342,Faulkton,1,1,229.0,True,0.0006542857142857147,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3548,Decker Creek,8,8,1338634.5,True,5.341792091511011,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+3809,Yorktown Power Station,1,1,20095.829,True,0.05005780861323045,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+4107,Cashton,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+4256,Walnut,2,2,8522.0,True,0.034006857139762064,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+4257,Easton 2,8,8,5483.0,True,0.04752259366845963,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+460,Pueblo,4,4,515.0,True,0.0014714285714285723,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50051,Penobscot Energy Recovery,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50071,Palm Beach Renewable Energy Facility 1,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50215,York County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50293,Wadham Energy LP,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50296,Packaging Corp of America,5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50365,Ridgewood Providence Power,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50388,Phillips 66 Carbon Plant,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50411,Rutgers Biomedical and Health Cogen,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50629,Covanta Lake County Energy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50630,Covanta Marion Inc,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50632,Covanta Stanislaus Energy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50648,Covanta Bristol Energy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50649,Covanta Babylon Inc,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50656,Huntington Resource Recovery Facility,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50657,Montgomery County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50658,Covanta Fairfax Energy,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50661,Covanta Haverhill,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50662,Onondaga County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50663,Covanta Alexandria/Arlington Energy,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50666,Pasco Cnty Solid Waste Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50770,National Energy of McBain,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50837,Southeast Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50858,Hillsborough County Resource Recovery,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50859,Lancaster County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50860,Kent County Waste to Energy Facility,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50873,Wheelabrator Concord Facility,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50875,McKay Bay Facility,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50877,Wheelabrator North Andover,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50878,Wheelabrator Millbury Facility,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50880,Wheelabrator Saugus,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50882,Wheelabrator Westchester,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50883,Wheelabrator Bridgeport,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50884,Pinellas County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50885,Wheelabrator Gloucester LP,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50887,Wheelabrator South Broward,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+50960,Union County Resource Recovery,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+51026,"Ryegate Associates, LLC",1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+51038,MacArthur Waste to Energy Facility,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+52010,Lee County Solid Waste Energy,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+52152,International Paper Franklin Mill,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+52168,Riverbay Corp. - Co-Op City,5,5,1690385.0,True,2.7497948667677727,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54211,American Crystal Sugar Moorhead,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54327,Toyon Power Station,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54338,Rio Grande Valley Sugar Growers,6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54625,Covanta Plymouth Renewable Energy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54627,Okeelanta Cogeneration,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54746,Wheelabrator Falls,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54758,Wheelabrator Lisbon,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54839,Valdosta Water Treatment Plant,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54937,Wellesley College Central Utility Plant,8,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+54998,Wheelabrator Portsmouth,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+55039,Rio Bravo Generating Station,1,1,6408585.669,True,25.573322848346546,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+55155,MM Albany Energy,5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+55192,Osceola,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+55556,Security,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56,Charles R Lowman,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56025,Traer East,2,2,208.0,True,0.0005942857142857141,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56038,UMCP CHP Plant,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56059,"High Point, Fairfield",1,1,6.0,True,1.7142857142857166e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56062,"Statesville, Highway 64",1,1,19.0,True,5.428571428571434e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56063,"Shelby, Toms Street",1,1,12.0,True,3.428571428571426e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56064,"Morganton, Parker Road",1,1,37.0,True,0.00010571428571428583,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56067,Lexington Health Center,1,1,25.0,True,7.142857142857152e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56261,Lexington,2,2,56.0,True,0.00016000000000000042,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56309,Trigen St. Louis,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56343,Monroe Middle School,1,1,788.0,True,0.002251428571428568,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56344,Morganton Station 5,1,1,37.0,True,0.00010571428571428583,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56345,Pineville Delivery 2,1,1,12.0,True,3.428571428571437e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56517,West Diesel Generation Unit,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56546,Cornelius Delivery No 1,1,1,31.0,True,8.857142857142869e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56549,Granite Falls Walmart,1,1,453.0,True,0.0012942857142857116,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56550,Huntersville Delivery No 2,1,1,25.0,True,7.142857142857137e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56551,Landis Delivery No 2,1,1,6.0,True,1.714285714285713e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56552,Statesville Delivery No 3,1,1,19.0,True,5.4285714285714234e-05,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+56954,Gastonia Prime Power Park,6,6,1226.998,True,0.003505708571428565,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57030,Pacolet Diesel Generation Facility,3,3,353.001,True,0.001008574285714286,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57196,"High Point, POLO",1,1,154.0,True,0.0004399999999999996,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57345,"Kettle Butte Digester, LLC",2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57714,City of Palo Alto,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57893,Martinsville LFG Generator,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57897,Richmond Energy,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+57910,Centennial Generating Station,5,5,359.0,True,0.001025714285714284,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58108,International Paper Red River Mill,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58109,Georgia-Pacific Toledo Mill,4,2,2170326.944,False,4.197355371375648,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58303,Taylor Farms Salinas,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58352,McKinley Paper Co. - Washington Mill,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58591,POTB Digester,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+58635,Museum of Science and Industry,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+592,Delaware City,1,1,3368.2,True,0.07251929090259102,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+597,West Substation,1,1,3955.0,True,0.08515343373901405,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+59701,Subase Microgrid Project,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+59727,Bull Street Plant,1,1,276.0,True,0.0011013720453619245,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+59794,Chicago West Side Energy Center,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+59967,Pepperidge Farm Bloomfield,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+60387,Invenergy Nelson Expansion LLC,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+60610,St. Mary Clean Energy Center,0,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6125,Shrewsbury,5,5,3170.0,True,0.009057142857142857,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+61508,Provo Power Plant,5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+61743,Naval Sub Base New London Fuel Cell,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+62447,Mount Sinai South Nassau Hospital,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+62548,SJRR Power Peaking Facility,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+62926,"Jackson Generation, LLC",2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63094,Tajiguas Resource Recovery Project,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63365,Soda Lake 3,0,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63478,Ross Hall Central Utility Plant,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63490,CD4,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63491,North Valley,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63544,Fordham University,7,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6356,Sixth Street Gas Turbine,1,1,40.0,True,0.000861223097234024,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63669,St. Mary's Hospital For Children,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63709,Autumn Hills Generating Facility,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6377,Ocracoke Hybrid,1,1,248.0,True,0.0007085714285714274,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63921,POET Biorefining - Shelbyville,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+63977,Central Generating,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64005,Toyota Long Beach Trigen,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64241,Maryland Bioenergy Center (Jessup),1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64747,Fuel Cell 3245 Yates Avenue,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64771,WAL266,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64773,WAL407,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64776,WAL452,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64777,WAL456,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64792,WAL504,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64798,WAL565,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64803,WAL772,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64804,WAL791,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64885,WAL2257,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64887,WAL2667,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64889,WAL2883,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64891,WAL2993,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64893,WAL3224,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64900,WAL3302,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64922,WAL3406,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64923,WAL3425,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64933,WAL3518,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64935,WAL3584,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64945,WAL4526,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64948,WAL5080,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+64961,WAL5713,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6516,Rocky Ford,5,5,844.0,True,0.0024114285714285713,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65295,Bob Glanzer Generating Station,6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65361,CalTech - Pasadena Wilson Ave,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65373,Brotman Power Station,8,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65374,Fredonia,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65380,Solomon Generating Facility,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65400,Purdue CHP,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65405,"Flint Hills Resources Pine Bend, LLC",2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65494,Herrema Dairy,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65512,"Kansas Ethanol, LLC",1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65517,Abel Road Bioenergy,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65535,Bakke,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65536,Citrus City,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65537,Clara,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65538,Cutten,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65539,E. Porte Ct.,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65540,Frankel,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65541,GCWA,12,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65542,Goldsmith,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65543,Mckeever,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65544,N. Mary Francis,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65573,Ridge Rd,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65574,Santa Rosa,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65575,Southwick,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65576,Stonegate,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65578,Tumbleweed,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65579,Vaquero,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65580,Villa Cavasos,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65581,Westover,15,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6563,Unionville,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6565,Berlin,3,3,2070.0,True,0.003979613598039213,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65773,Star Peak Geothermal Plant,5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65898,Gaylord Rockies CHP,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+65945,Brookville Smart Bus Depot Microgrid,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66018,Norton Powerhouse 2,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66053,"Generate Colchester Fuel Cells, LLC",1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66059,Weston RICE,7,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66142,Kaiser - Harbor City,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66143,San Diego Community College,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66145,Life Technologies - Fremont,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66146,Kaiser - LA,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66148,Kaiser - Woodland Hills,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66150,Equinix - Elmsford,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66151,CoreSite - Somerville,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66152,Connecticut College,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66175,Ivanhoe Generation Facility,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66190,Inst and Envir Dir Marine Logistics Base,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6635,Alfred L Pierce Generating Station,1,1,52394.176,True,0.20907782893540794,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66392,Jax LNG,5,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66393,Towanda Facility,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66434,Monroeville RTO BTM,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66437,Niles RTO BTM,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66438,Perkasie PA BTM,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66443,Weatherly(PA) RTO BTM,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66444,Woodville RTO BTM,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66445,Blakely (PA) RTO BTM,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66446,Ephrata PA BTM,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66448,Girard (PA) RTO BTM,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66450,Quakertown PA BTM,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66451,Schuylkill Haven PA BTM,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66453,Wadsworth IPS RTO BTM,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66454,Hatfield PA BTM,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66455,Yale New Haven - New London,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66456,Anheuser Busch - Fairfield,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66457,Apple Staten Island - Industrial Loop,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66458,Redlands Community Hospital,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66459,Taylor Farms - Schilling Place,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66460,Apple Staten Island - Winant Place,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66464,Wadsworth HBS RTO BTM,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66472,San Manuel Central Plant Cogens,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+665,G W Ivey,11,11,878.0029999999999,True,0.0025085799999999972,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+6652,Moreau,1,1,4152.2,True,0.08939926360837797,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66549,HEB00063,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66550,HEB00069,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66561,BUC00040,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66562,HEB00591,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66563,HEB00092,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66564,HEB00095,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66565,HEBCCBakery,8,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66566,HEBSnackPlant,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66567,HEBHoustonDistributionCenter,32,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66593,HEB00048,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66595,FTBLID2,28,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66596,Praxair,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66597,RavenChem,8,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66612,HEB_CPS00085,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66613,HEB_CPSSADC,16,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66614,OTHERCitizensHospital,7,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66991,"CG PS Portfolio 1, LLC",1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+66992,"CG PS Victoria WWTP, LLC",1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67027,"Energy Developments, Hancock",4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67309,OTHERBenEKDallas,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67312,HEB00776,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67313,HEB00789,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67316,OTHERNFBWA,6,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67318,OTHERTexasA&M,24,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67319,HEB00769,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67381,OTHERTraditionClearfork,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67433,HEB00794,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+67434,HEB00767,3,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+696,Marathon Generating Plant,4,4,84.0,True,0.00023999999999999982,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7119,Gladstone,1,1,485.0,True,0.010442330053962532,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+715,McManus,9,9,34257.0,True,0.7375729910486485,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7254,Reedy Creek Central Energy Plant,1,1,119258.328,True,0.22494600218086994,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7479,North Road Peak,2,2,5495.0,True,0.015700000000000002,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+753,Crisp Plant,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7555,Nebraska City # 2,3,3,570.999,True,0.0006352430518207279,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7883,Powell Valley,11,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7921,Maquoketa 2,4,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7922,Brooklyn City North Plant,1,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7954,Field Street,2,0,0,False,,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+7995,Airport Industrial,4,4,515.0,True,0.0014714285714285697,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+883,Waukegan,4,4,21623.0,True,0.4655556757872821,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
+886,Fisk,7,7,33499.100000000006,True,0.7212549664138067,2021 unit proxy; requires stable unit identity/fuel/prime mover and CHP allocation validation
