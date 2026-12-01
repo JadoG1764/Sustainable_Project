@@ -1,0 +1,233 @@
+plant_code,plant_name,state,county_fips,balancing_authority,issues,incomplete_system_months,reviewed_on
+26,E C Gaston,AL,01117,SOCO,missing_cooling_consumption,,2026-11-29
+60,Whelan Energy Center,NE,31001,SWPP,missing_cooling_consumption,,2026-11-29
+130,Cross,SC,45015,SC,missing_cooling_consumption,,2026-11-29
+136,Seminole (FL),FL,12107,SEC,incomplete_cooling_months,"3:4,5,6,7,8,9,10,11,12",2026-11-29
+165,GREC,OK,40097,SWPP,missing_cooling_consumption,,2026-11-29
+202,Carl Bailey,AR,05147,MISO,missing_cooling_consumption,,2026-11-29
+203,McClellan (AR),AR,05103,MISO,missing_cooling_consumption,,2026-11-29
+260,Dynegy Moss Landing Power Plant Hybrid,CA,06053,CISO,missing_cooling_consumption,,2026-11-29
+377,Grayson,CA,06037,LDWP,incomplete_cooling_months,"Many:1,2,3,4,5",2026-11-29
+384,Joliet 29,IL,17197,PJM,missing_cooling_consumption;incomplete_cooling_months,"Many:1,2,3,4,5,6,7,8,9",2026-11-29
+389,El Centro Hybrid,CA,06025,IID,missing_cooling_consumption,,2026-11-29
+400,Haynes,CA,06037,LDWP,missing_cooling_consumption,,2026-11-29
+546,Montville Station,CT,09011,ISNE,missing_cooling_consumption,,2026-11-29
+562,Middletown,CT,09007,ISNE,missing_cooling_consumption,,2026-11-29
+568,Bridgeport Station,CT,09001,ISNE,missing_cooling_consumption,,2026-11-29
+609,Cape Canaveral,FL,12009,FPL,missing_cooling_consumption,,2026-11-29
+612,Fort Myers,FL,12071,FPL,missing_cooling_consumption,,2026-11-29
+617,Port Everglades,FL,12011,FPL,missing_cooling_consumption,,2026-11-29
+619,Riviera,FL,12099,FPL,missing_cooling_consumption,,2026-11-29
+620,Sanford,FL,12127,FPL,missing_cooling_consumption,,2026-11-29
+621,Turkey Point,FL,12086,FPL,missing_cooling_consumption,,2026-11-29
+641,Gulf Clean Energy Center,FL,12033,SOCO,missing_cooling_consumption,,2026-11-29
+645,Big Bend,FL,12057,TEC,incomplete_cooling_months,"OTC3:1,2,3,4",2026-11-29
+862,Grand Tower Energy Center LLC,IL,17077,MISO,missing_cooling_consumption,,2026-11-29
+874,Joliet 9,IL,17197,PJM,missing_cooling_consumption;incomplete_cooling_months,"6:1,2,3,4,5,6",2026-11-29
+876,Kincaid Generation LLC,IL,17021,PJM,missing_cooling_consumption,,2026-11-29
+963,Dallman,IL,17167,MISO,missing_cooling_consumption,,2026-11-29
+990,Harding Street,IN,18097,MISO,missing_cooling_consumption,,2026-11-29
+994,AES Petersburg,IN,18125,MISO,incomplete_cooling_months,"2:1,2,3,4,5,6",2026-11-29
+997,Michigan City,IN,18091,MISO,missing_cooling_consumption,,2026-11-29
+1007,Noblesville,IN,18057,MISO,missing_cooling_consumption,,2026-11-29
+1047,Lansing,IA,19005,MISO,missing_cooling_consumption;incomplete_cooling_months,"4:1,2,3,4,5,6",2026-11-29
+1082,Walter Scott Jr Energy Center,IA,19155,MISO,missing_cooling_consumption,,2026-11-29
+1167,Muscatine Plant #1,IA,19139,MISO,missing_cooling_consumption,,2026-11-29
+1241,La Cygne,KS,20107,SWPP,missing_cooling_consumption,,2026-11-29
+1294,Kaw,KS,20209,SWPP,missing_cooling_consumption,,2026-11-29
+1364,Mill Creek (KY),KY,21111,LGEE,missing_cooling_consumption,,2026-11-29
+1378,Paradise,KY,21177,TVA,missing_cooling_consumption,,2026-11-29
+1379,Shawnee,KY,21145,TVA,missing_cooling_consumption,,2026-11-29
+1392,Louisiana 2,LA,22033,MISO,missing_cooling_consumption,,2026-11-29
+1393,R S Nelson,LA,22019,,missing_balancing_authority,,2026-11-29
+1416,Arsenal Hill,LA,22017,SWPP,missing_cooling_consumption,,2026-11-29
+1417,Lieberman,LA,22017,SWPP,missing_cooling_consumption,,2026-11-29
+1507,William F Wyman Hybrid,ME,23005,ISNE,missing_cooling_consumption,,2026-11-29
+1554,Herbert A Wagner,MD,24003,PJM,missing_cooling_consumption,,2026-11-29
+1588,Mystic Generating Station,MA,25017,ISNE,missing_cooling_consumption,,2026-11-29
+1599,Canal,MA,25001,ISNE,missing_cooling_consumption,,2026-11-29
+1702,Dan E Karn,MI,26017,MISO,missing_cooling_consumption;incomplete_cooling_months,"1:1,2,3,4,5",2026-11-29
+1710,J H Campbell,MI,26139,MISO,missing_cooling_consumption,,2026-11-29
+1891,Syl Laskin,MN,27137,MISO,missing_cooling_consumption,,2026-11-29
+2050,Baxter Wilson,MS,28149,MISO,incomplete_cooling_months,"1:1,2,3",2026-11-29
+2079,Hawthorn,MO,29095,SWPP,missing_cooling_consumption,,2026-11-29
+2098,Lake Road (MO),MO,29021,SWPP,missing_cooling_consumption,,2026-11-29
+2103,Labadie,MO,29071,MISO,missing_cooling_consumption,,2026-11-29
+2107,Sioux,MO,29183,MISO,missing_cooling_consumption,,2026-11-29
+2240,Lon Wright,NE,31053,SWPP,missing_cooling_consumption,,2026-11-29
+2291,North Omaha,NE,31055,SWPP,missing_cooling_consumption,,2026-11-29
+2322,Clark (NVE),NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+2336,Tracy,NV,32029,NEVP,missing_cooling_consumption,,2026-11-29
+2364,Merrimack,NH,33013,ISNE,missing_cooling_consumption,,2026-11-29
+2367,Schiller,NH,33015,ISNE,missing_cooling_consumption,,2026-11-29
+2393,Gilbert,NJ,34019,PJM,missing_cooling_consumption,,2026-11-29
+2411,PSEG Sewaren Generating Station,NJ,34023,PJM,missing_cooling_consumption,,2026-11-29
+2480,Danskammer Generating Station,NY,36071,NYIS,missing_cooling_consumption,,2026-11-29
+2500,Ravenswood,NY,36081,NYIS,missing_cooling_consumption,,2026-11-29
+2511,E F Barrett,NY,36059,NYIS,missing_cooling_consumption,,2026-11-29
+2516,Northport,NY,36103,NYIS,missing_cooling_consumption,,2026-11-29
+2517,Port Jefferson,NY,36103,NYIS,missing_cooling_consumption,,2026-11-29
+2527,Greenidge Generation LLC,NY,36123,NYIS,missing_cooling_consumption,,2026-11-29
+2594,Oswego Harbor Power,NY,36075,NYIS,missing_cooling_consumption,,2026-11-29
+2625,Bowline Point,NY,36087,NYIS,missing_cooling_consumption,,2026-11-29
+2718,G G Allen,NC,37071,DUK,missing_cooling_consumption,,2026-11-29
+2721,James E. Rogers Energy Complex,NC,37045,DUK,missing_cooling_consumption,,2026-11-29
+2727,Marshall (NC),NC,37035,DUK,missing_cooling_consumption,,2026-11-29
+2817,Leland Olds,ND,38057,SWPP,missing_cooling_consumption,,2026-11-29
+2866,W H Sammis,OH,39081,PJM,incomplete_cooling_months,"5:1,2,3,4,5;6:1,2,3,4,5;7:1,2,3,4,5",2026-11-29
+2964,Southwestern,OK,40015,SWPP,missing_cooling_consumption,,2026-11-29
+2965,Tulsa,OK,40143,SWPP,missing_cooling_consumption,,2026-11-29
+3006,Anadarko Plant,OK,40015,SWPP,missing_cooling_consumption,,2026-11-29
+3096,Brunot Island,PA,42003,PJM,missing_cooling_consumption,,2026-11-29
+3236,Manchester Street,RI,44007,ISNE,missing_cooling_consumption,,2026-11-29
+3264,W S Lee,SC,45007,DUK,missing_cooling_consumption,,2026-11-29
+3287,McMeekin,SC,45063,SCEG,missing_cooling_consumption,,2026-11-29
+3295,Urquhart,SC,45003,SCEG,missing_cooling_consumption,,2026-11-29
+3393,Allen,TN,47157,TVA,missing_cooling_consumption,,2026-11-29
+3396,Bull Run,TN,47001,TVA,missing_cooling_consumption;incomplete_cooling_months,"1:1,2,3,4,5,6,7,8,9",2026-11-29
+3399,Cumberland (TN),TN,47161,TVA,missing_cooling_consumption,,2026-11-29
+3403,Gallatin (TN),TN,47165,TVA,missing_cooling_consumption,,2026-11-29
+3407,Kingston,TN,47145,TVA,missing_cooling_consumption,,2026-11-29
+3441,Nueces Bay,TX,48355,ERCO,missing_cooling_consumption,,2026-11-29
+3443,Victoria,TX,48469,ERCO,missing_cooling_consumption,,2026-11-29
+3453,Mountain Creek,TX,48113,ERCO,missing_cooling_consumption,,2026-11-29
+3775,Clinch River,VA,51167,PJM,missing_cooling_consumption,,2026-11-29
+3797,Chesterfield,VA,51041,PJM,missing_cooling_consumption;incomplete_cooling_months,"5:1,2,3,4,5;6:1,2,3,4,5",2026-11-29
+3809,Yorktown,VA,51199,PJM,missing_cooling_consumption;incomplete_cooling_months,"3:1,2,3,4,5",2026-11-29
+3935,John E Amos,WV,54079,PJM,missing_cooling_consumption,,2026-11-29
+3948,Mitchell (WV),WV,54051,PJM,missing_cooling_consumption,,2026-11-29
+4078,Weston,WI,55073,MISO,incomplete_cooling_months,2:1,2026-11-29
+4125,Manitowoc,WI,55071,MISO,missing_cooling_consumption,,2026-11-29
+4939,Barney M Davis,TX,48355,ERCO,missing_cooling_consumption,,2026-11-29
+4940,Riverside (OK),OK,40143,SWPP,missing_cooling_consumption,,2026-11-29
+6000,Donald C Cook,MI,26021,PJM,missing_cooling_consumption,,2026-11-29
+6013,Olive,CA,06037,LDWP,missing_cooling_consumption,,2026-11-29
+6018,East Bend,KY,21015,PJM,missing_cooling_consumption,,2026-11-29
+6043,Martin,FL,12085,FPL,missing_cooling_consumption,,2026-11-29
+6045,St Lucie,FL,12111,FPL,missing_cooling_consumption,,2026-11-29
+6065,Iatan,MO,29165,SWPP,missing_cooling_consumption,,2026-11-29
+6090,Sherburne County,MN,27141,MISO,missing_cooling_consumption,,2026-11-29
+6096,Nebraska City,NE,31131,SWPP,missing_cooling_consumption,,2026-11-29
+6101,Wyodak,WY,56005,PACE,missing_cooling_consumption,,2026-11-29
+6113,Gibson,IN,18051,MISO,missing_cooling_consumption,,2026-11-29
+6137,A B Brown,IN,18129,MISO,incomplete_cooling_months,"1:1,2,3,4,5,6,7,8,9,10;2:1,2,3,4,5,6,7,8,9,10",2026-11-29
+6152,Sequoyah,TN,47065,TVA,missing_cooling_consumption,,2026-11-29
+6155,Rush Island,MO,29099,MISO,missing_cooling_consumption,,2026-11-29
+6156,New Haven Harbor,CT,09009,ISNE,missing_cooling_consumption,,2026-11-29
+6166,Rockport,IN,18147,PJM,missing_cooling_consumption,,2026-11-29
+6181,J T Deely,TX,48029,ERCO,missing_cooling_consumption;incomplete_cooling_months,1:1;2:1,2026-11-29
+6249,Winyah,SC,45043,SC,missing_cooling_consumption,,2026-11-29
+6264,Mountaineer,WV,54053,PJM,missing_cooling_consumption,,2026-11-29
+6639,R D Green,KY,21233,MISO,missing_cooling_consumption,,2026-11-29
+7082,Harry Allen,NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+7512,Arthur Von Rosenberg,TX,48029,,missing_balancing_authority,,2026-11-29
+7897,E B Harris Electric Generating Plant,AL,,SOCO,missing_county_fips,,2026-11-29
+7902,Pirkey,TX,48203,SWPP,incomplete_cooling_months,"CW:1,2,3",2026-11-29
+8002,Newington,NH,33015,ISNE,missing_cooling_consumption,,2026-11-29
+8059,Comanche (OK),OK,40031,SWPP,missing_cooling_consumption,,2026-11-29
+8906,Astoria Generating Station,NY,36081,NYIS,missing_cooling_consumption,,2026-11-29
+10075,Taconite Harbor Energy Center,MN,27031,MISO,missing_cooling_consumption;incomplete_cooling_months,"CS1:1,2,3",2026-11-29
+10307,Bellingham Cogeneration Facility,MA,25021,ISNE,missing_cooling_consumption,,2026-11-29
+10308,Sayreville Cogeneration Facility,NJ,34023,PJM,missing_cooling_consumption,,2026-11-29
+10360,Consumer Operations LLC,WI,55009,MISO,missing_cooling_consumption,,2026-11-29
+10554,Formosa Utility Venture Ltd,TX,48057,ERCO,missing_cooling_consumption,,2026-11-29
+10725,Selkirk Cogen,NY,36001,NYIS,missing_cooling_consumption,,2026-11-29
+10789,Sabine River Operations,TX,48361,,missing_balancing_authority,,2026-11-29
+10849,Silver Bay Power,MN,27075,MISO,missing_cooling_consumption,,2026-11-29
+50006,Linden Cogen Plant,NJ,34039,NYIS,missing_cooling_consumption,,2026-11-29
+50189,Domtar Paper Co LLC Plymouth NC,NC,37117,PJM,missing_cooling_consumption,,2026-11-29
+50491,Axiall Natrium Plant,WV,54051,PJM,missing_cooling_consumption,,2026-11-29
+50637,Clearwater Paper IPP Lewiston,ID,16069,AVA,missing_cooling_consumption,,2026-11-29
+52019,Doswell Energy Center,VA,51085,PJM,missing_cooling_consumption,,2026-11-29
+52120,Freeport Energy,TX,48039,ERCO,missing_cooling_consumption,,2026-11-29
+54081,Spruance Operating Services LLC,VA,,PJM,missing_county_fips,,2026-11-29
+54101,Georgia-Pacific Cedar Springs,GA,13099,SOCO,missing_cooling_consumption,,2026-11-29
+54104,Ashdown,AR,05081,SWPP,missing_cooling_consumption,,2026-11-29
+54466,Orlando Cogen LP,FL,12095,FPC,missing_cooling_consumption,,2026-11-29
+54789,Georgia-Pacific Brewton Mill,AL,01053,SOCO,missing_cooling_consumption,,2026-11-29
+54844,Gordonsville Energy LP,VA,51109,PJM,missing_cooling_consumption,,2026-11-29
+55026,Dighton Power Plant,MA,25005,ISNE,missing_cooling_consumption,,2026-11-29
+55042,Bridgeport Energy Project,CT,09001,ISNE,missing_cooling_consumption,,2026-11-29
+55048,Tiverton Power Plant,RI,44005,ISNE,missing_cooling_consumption,,2026-11-29
+55077,Desert Star Energy Center,NV,32003,CISO,missing_cooling_consumption,,2026-11-29
+55084,Crockett Cogen Project,CA,06013,CISO,missing_cooling_consumption,,2026-11-29
+55088,Dearborn Industrial Generation,MI,26163,MISO,missing_cooling_consumption,,2026-11-29
+55091,Midlothian Energy Facility,TX,48139,ERCO,missing_cooling_consumption,,2026-11-29
+55097,Lamar Power Project,TX,48277,ERCO,missing_cooling_consumption,,2026-11-29
+55098,Frontera Energy Center,TX,48215,,missing_balancing_authority;missing_cooling_consumption,,2026-11-29
+55103,Klamath Cogeneration Plant,OR,41035,AVRN,unmapped_balancing_authority;missing_cooling_consumption,,2026-11-29
+55112,Sutter Energy Center,CA,06101,WALC,missing_cooling_consumption,,2026-11-29
+55117,RS Cogen,LA,22019,MISO,missing_cooling_consumption,,2026-11-29
+55124,Griffith Energy LLC,AZ,04015,GRIF,unmapped_balancing_authority,,2026-11-29
+55144,Hays Energy Project,TX,48209,ERCO,missing_cooling_consumption,,2026-11-29
+55149,Lake Road Generating Plant,CT,09015,ISNE,missing_cooling_consumption,,2026-11-29
+55211,ANP Bellingham Energy Project,MA,25021,ISNE,missing_cooling_consumption,,2026-11-29
+55212,ANP Blackstone Energy Project,MA,25027,ISNE,missing_cooling_consumption,,2026-11-29
+55221,Harry L. Oswald,AR,05119,MISO,missing_cooling_consumption,,2026-11-29
+55269,TVA Southaven Combined Cycle,MS,,TVA,missing_county_fips,,2026-11-29
+55271,Tenaska Lindsay Hill Generating Station,AL,,SOCO,missing_county_fips,,2026-11-29
+55282,Arlington Valley Energy Facility,AZ,04013,DEAA,unmapped_balancing_authority,,2026-11-29
+55283,Front Range Power Plant,CO,08041,WACM,missing_cooling_consumption,,2026-11-29
+55295,Blythe Energy Inc,CA,06065,CISO,missing_cooling_consumption,,2026-11-29
+55317,Fore River Generating Station,MA,25021,ISNE,missing_cooling_consumption,,2026-11-29
+55318,Indian River,FL,12009,FMPP,missing_cooling_consumption,,2026-11-29
+55322,Chuck Lenzie Generating Station,NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+55345,Otay Mesa Generating Project,CA,06073,CISO,missing_cooling_consumption,,2026-11-29
+55372,Harquahala Generating Project,AZ,04013,HGMA,unmapped_balancing_authority,,2026-11-29
+55375,Astoria Energy,NY,36081,NYIS,missing_cooling_consumption,,2026-11-29
+55386,Columbia Energy Center (SC),SC,45017,SCEG,missing_cooling_consumption,,2026-11-29
+55405,Athens Generating Plant,NY,36039,NYIS,missing_cooling_consumption,,2026-11-29
+55440,Central Alabama Generating Station,AL,,SOCO,missing_county_fips,,2026-11-29
+55460,Indeck Niles Energy Center,MI,26027,PJM,missing_cooling_consumption,,2026-11-29
+55480,Forney Energy Center,TX,48257,ERCO,missing_cooling_consumption,,2026-11-29
+55514,Apex Generating Station,NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+55545,Hidalgo Energy Center,TX,48215,,missing_balancing_authority,,2026-11-29
+55662,Chehalis Generating Facility,WA,53041,BPAT,missing_cooling_consumption,,2026-11-29
+55687,Higgins Generating Station,NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+55706,Choctaw County,MS,28019,TVA,missing_cooling_consumption,,2026-11-29
+55714,Magnet Cove,AR,05059,MISO,missing_cooling_consumption,,2026-11-29
+55841,Silverhawk,NV,32003,NEVP,missing_cooling_consumption,,2026-11-29
+55933,Tracy Combined Cycle Power Plant,CA,06077,CISO,missing_cooling_consumption,,2026-11-29
+55939,Warren County,VA,51187,PJM,missing_cooling_consumption,,2026-11-29
+55976,Hunterstown Power Plant,PA,42001,PJM,missing_cooling_consumption,,2026-11-29
+56047,CPV Towantic Energy Center,CT,09009,ISNE,missing_cooling_consumption,,2026-11-29
+56102,Currant Creek,UT,49023,PACE,missing_cooling_consumption,,2026-11-29
+56196,Zeltmann,NY,36081,NYIS,missing_cooling_consumption,,2026-11-29
+56234,Caithness Long Island Energy Center,NY,36103,NYIS,missing_cooling_consumption,,2026-11-29
+56458,Hobbs Generating Station,NM,35025,SWPP,missing_cooling_consumption,,2026-11-29
+56476,Gateway Generating Station,CA,06013,CISO,missing_cooling_consumption,,2026-11-29
+56532,Colusa Generating Station,CA,06011,CISO,missing_cooling_consumption,,2026-11-29
+56565,J Lamar Stall Unit,LA,22017,,missing_balancing_authority;missing_cooling_consumption,,2026-11-29
+56596,Wygen III,WY,56005,WACM,missing_cooling_consumption,,2026-11-29
+56609,Dry Fork Station,WY,56005,WACM,missing_cooling_consumption,,2026-11-29
+56610,Deer Creek Station,SD,46011,SWPP,missing_cooling_consumption,,2026-11-29
+56808,Virginia City Hybrid Energy Center,VA,51195,PJM,missing_cooling_consumption,,2026-11-29
+56940,CPV Valley Energy Center,NY,36071,NYIS,missing_cooling_consumption,,2026-11-29
+57073,Ivanpah 2,CA,06071,CISO,missing_cooling_consumption,,2026-11-29
+57074,Ivanpah 1,CA,06071,CISO,missing_cooling_consumption,,2026-11-29
+57075,Ivanpah 3,CA,06071,CISO,missing_cooling_consumption,,2026-11-29
+57185,Cricket Valley Energy,NY,36027,NYIS,missing_cooling_consumption,,2026-11-29
+57394,Genesis Solar Energy Project,CA,06065,CISO,missing_cooling_consumption,,2026-11-29
+57664,Astoria Energy II,NY,36081,,missing_balancing_authority;missing_cooling_consumption,,2026-11-29
+57901,El Segundo Energy Center LLC,CA,06037,CISO,missing_cooling_consumption,,2026-11-29
+58215,Lee Combined Cycle Plant,NC,37191,,missing_balancing_authority,,2026-11-29
+58260,Brunswick County Power Station,VA,51025,PJM,missing_cooling_consumption,,2026-11-29
+58420,Hamilton Liberty,PA,42015,PJM,missing_cooling_consumption,,2026-11-29
+58426,Hamilton Patriot Generation Plant,PA,42081,PJM,missing_cooling_consumption,,2026-11-29
+58697,L V Sutton Combined Cycle,NC,37129,,missing_balancing_authority,,2026-11-29
+59004,"Potomac Energy Center, LLC",VA,51107,PJM,missing_cooling_consumption,,2026-11-29
+59773,Carroll County Energy,OH,39019,PJM,missing_cooling_consumption,,2026-11-29
+59812,Wolf Hollow II,TX,48221,ERCO,missing_cooling_consumption,,2026-11-29
+59906,Moxie Freedom Generation Plant,PA,42079,PJM,missing_cooling_consumption,,2026-11-29
+59913,Greensville County Power Station,VA,51081,PJM,missing_cooling_consumption,,2026-11-29
+60122,Colorado Bend II,TX,48481,ERCO,missing_cooling_consumption,,2026-11-29
+60302,Keys Energy Center,MD,24033,PJM,missing_cooling_consumption,,2026-11-29
+60903,Salem Harbor Power Development LP,MA,25009,ISNE,missing_cooling_consumption,,2026-11-29
+60925,Montgomery County,TX,48339,MISO,missing_cooling_consumption,,2026-11-29
+61322,Long Ridge Energy Generation,OH,39111,PJM,missing_cooling_consumption,,2026-11-29
+62115,AES Alamitos Energy Center,CA,06037,CISO,missing_cooling_consumption,,2026-11-29
+62116,AES Huntington Beach Energy Project,CA,06059,,missing_balancing_authority;missing_cooling_consumption,,2026-11-29
+62565,"Hill Top Energy Center, LLC",PA,42059,PJM,missing_cooling_consumption,,2026-11-29
+62926,"Jackson Generation, LLC",IL,17197,PJM,missing_cooling_consumption,,2026-11-29
+62949,Guernsey Power Station,OH,39059,PJM,missing_cooling_consumption;incomplete_cooling_months,"ACC1:2,3,4,5,6,7,8,9,10,11,12;ACC2:2,3,4,5,6,7,8,9,10,11,12;ACC3:4,5,6,7,8,9,10,11,12",2026-11-29
+63931,CPV Three Rivers Energy Center,IL,17063,PJM,missing_cooling_consumption;incomplete_cooling_months,"ACC1:6,7,8,9,10,11,12;ACC2:6,7,8,9,10,11,12",2026-11-29

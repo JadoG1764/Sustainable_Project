@@ -3,8 +3,18 @@
 | | |
 |---|---|
 | **Course** | CS 4962 — Sustainable Computing (final project) |
-| **Status** | Draft v0.1: research phase, no implementation yet |
-| **Last updated** | 2026-10-18 |
+| **Status** | Research specification; implementation differs as noted below |
+| **Last updated** | 2026-11-29 |
+
+Current implementation: four county metric CLIs and a weighted combined score,
+plus a separate static H3 zone/carbon map. Biodiversity uses generation-based
+**eGRID subregions** and reports OBI per 100 MW facility-year, without MoBI.
+Water uses a fixed 50/50 blend and rejects incomplete data unless explicitly
+allowed to omit unresolved plants; literature factors are not inserted. Hard land
+exclusions, a composite H3 map, and the interactive interface remain unimplemented.
+The tables below retain the research design and are not an implementation checklist;
+see [README.md](../README.md) for current behavior and [TODO.md](../TODO.md) for
+outstanding water-data assignments.
 
 Each requirement has a status:
 

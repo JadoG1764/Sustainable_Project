@@ -11,23 +11,27 @@ import json
 import math
 from pathlib import Path
 import sys
+import warnings
 
-import geopandas as gpd
 import pandas as pd
 
-from carbon_intensity import CONUS_STATES, DEFAULT_DATA_DIR, load_counties, load_zones, select_county
+from normalization import suitability
+from carbon_intensity import load_zones
+from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, county_point, load_counties, select_county
 
 WATER_COLUMN = "Water Consumption Volume (Million Gallons)"
 DEFAULT_PLANT_COUNTIES = Path(__file__).resolve().parents[1] / "lookups/ferc_plant_counties.csv"
 
 
 def nonnegative(value):
+    """Validate a finite, nonnegative numeric input without coercing text or booleans."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
         raise ValueError(f"Expected a finite nonnegative number, got {value!r}")
     return value
 
 
 def load_aware(path):
+    """Validate annual county factors and retain the supplied gap-fill provenance."""
     frame = pd.read_csv(path, dtype={"fips": str}, keep_default_na=False)
     required = {"fips", "NAME", "STUSPS", "annual_cf", "fill_method"}
     if not required <= set(frame.columns) or frame.empty:
@@ -44,44 +48,45 @@ def load_aware(path):
     return frame.set_index("fips")
 
 
-def select_site(aware, county, state=None):
-    county = " ".join(county.split())
-    state = state.strip().upper() if state is not None else None
-    if state is not None and state not in CONUS_STATES:
-        raise ValueError("State must be a CONUS abbreviation, including DC")
-    if county.isdecimal():
-        if len(county) != 5:
-            raise ValueError("Use a five-digit county FIPS, preserving leading zeros")
-        matches = aware[aware.index == county]
-    else:
-        if state is None:
-            raise ValueError("County names require --state")
-        name = county.casefold().removesuffix(" county")
-        matches = aware[aware.NAME.str.casefold() == name]
-    if state is not None:
-        matches = matches[matches.STUSPS == state]
-    if len(matches) != 1:
-        raise ValueError(f"County {county!r} is missing or ambiguous in AWARE-US; use 2020 FIPS")
-    return matches.iloc[0]
-
-
 def site_zone(county, crs, zones):
-    geometry = gpd.GeoSeries([county.geometry], crs=crs).to_crs(zones.crs).iloc[0]
-    if geometry is None or geometry.is_empty or not geometry.is_valid:
-        raise ValueError("County geometry is empty or invalid")
-    point = geometry.centroid
-    if not geometry.covers(point):
-        raise ValueError("County centroid lies outside county; no alternate point is substituted")
+    """Require the projected county centroid to lie inside exactly one grid zone."""
+    point, _ = county_point(county, crs, allow_interior=False)
+    if zones.crs is None or zones.crs.to_epsg() != ALBERS:
+        raise ValueError('Zone boundaries must be projected to EPSG:5070')
     matches = zones[zones.geometry.covers(point)]
     if len(matches) != 1:
         raise ValueError("County centroid must intersect exactly one grid zone; no nearest-zone substitution")
     return matches.index[0]
 
 
-def load_cooling(path, plant_ids, allow_unresolved=False):
-    """Use Summary once per plant/cooling-system/month, never generator detail."""
-    frame = pd.read_excel(path, sheet_name="Summary", header=2,
-                          usecols=["Plant Code", "Cooling ID", "Year", "Month", WATER_COLUMN])
+def read_cooling_excel(path, **kwargs):
+    """Read EIA cells; unsupported print headers/footers do not affect them."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore", message=r"^Cannot parse header or footer so it will be ignored$",
+            category=UserWarning, module=r"^openpyxl\.worksheet\.header_footer$",
+        )
+        return pd.read_excel(path, sheet_name="Summary", header=2, **kwargs)
+
+
+def cooling_records(path, cache=None):
+    """Read the required Summary columns once when a lookup supplies a cache."""
+    if cache is not None and "cooling" in cache:
+        return cache["cooling"].copy()
+    frame = read_cooling_excel(path, usecols=["Plant Code", "Cooling ID", "Year", "Month", WATER_COLUMN])
+    if cache is not None:
+        cache["cooling"] = frame.copy()
+    return frame
+
+
+def load_cooling(path, plant_ids, allow_unresolved=False, cache=None):
+    """Sum complete 2023 cooling-system months into annual plant consumption.
+
+    Reject missing plants, blank consumption, or incomplete systems by default;
+    permissive mode excludes the whole affected plant. Invalid numeric values
+    and duplicate system/month records always fail.
+    """
+    frame = cooling_records(path, cache)
     frame = frame[frame["Plant Code"].isin(plant_ids)].copy()
     if set(frame["Plant Code"]) != set(plant_ids) and not allow_unresolved:
         raise ValueError("Required plants have no EIA cooling-water records")
@@ -116,6 +121,7 @@ def load_cooling(path, plant_ids, allow_unresolved=False):
 
 
 def load_flows(path):
+    """Validate one 2023 annual production/import/export record per source zone."""
     with Path(path).open(encoding="utf-8") as handle:
         payloads = json.load(handle)
     flows = {}
@@ -171,7 +177,7 @@ def grid_stress(zone, flows, local):
 
 
 def load_plant_counties(path):
-    """FERC first-result county names, matched to 2020 county FIPS."""
+    """Validate unique plant/2020-county mappings, retaining optional sourced BA fields."""
     frame = pd.read_csv(path, dtype={"county_fips": str}, keep_default_na=False)
     if not {"plant_code", "state", "county", "county_fips"} <= set(frame.columns):
         raise ValueError("Plant county mapping lacks required fields")
@@ -210,7 +216,7 @@ def check_unresolved_plants(plant_counties, needed, counties, zones, allow_unres
 
 
 def local_water(needed, flows, aware, plant_path, cooling_path,
-                plant_county_path, counties, zones, allow_unresolved=False):
+                plant_county_path, counties, zones, allow_unresolved=False, cache=None):
     """Join cooling plants to county CF and exact eGRID balancing-authority code."""
     ignored = []
     for zone in needed:
@@ -222,11 +228,18 @@ def local_water(needed, flows, aware, plant_path, cooling_path,
         if code in ba_zones:
             raise ValueError(f"Ambiguous balancing-authority code: {code}")
         ba_zones[code] = zone
-    plants = pd.read_excel(plant_path, sheet_name="PLNT23", header=1,
-                           usecols=["YEAR", "ORISPL", "FIPSST", "FIPSCNTY", "BACODE"],
-                           dtype={"FIPSST": str, "FIPSCNTY": str})
-    cooling_ids = set(pd.read_excel(cooling_path, sheet_name="Summary", header=2,
-                                    usecols=["Plant Code"])["Plant Code"])
+    if cache is not None and "plants" in cache:
+        plants = cache["plants"].copy()
+        cooling_ids = cache["cooling_ids"]
+    else:
+        plants = pd.read_excel(plant_path, sheet_name="PLNT23", header=1,
+                               usecols=["YEAR", "ORISPL", "FIPSST", "FIPSCNTY", "BACODE"],
+                               dtype={"FIPSST": str, "FIPSCNTY": str})
+        cooling_ids = set(cooling_records(cooling_path, cache)["Plant Code"])
+        if cache is not None:
+            cache["plants"] = plants.copy()
+            cache["cooling_ids"] = cooling_ids
+    # Supplement absent plants only with explicit, sourced county/authority data.
     missing = cooling_ids - set(plants.ORISPL)
     if missing:
         mapping = load_plant_counties(plant_county_path)
@@ -260,7 +273,7 @@ def local_water(needed, flows, aware, plant_path, cooling_path,
         raise ValueError("Expected unique 2023 eGRID plant records")
     if not plants.fips.isin(aware.index).all():
         raise ValueError("Cooling plant county missing from AWARE-US; no geographic substitution")
-    totals = load_cooling(cooling_path, set(plants.ORISPL), allow_unresolved)
+    totals = load_cooling(cooling_path, set(plants.ORISPL), allow_unresolved, cache)
     ignored.extend(set(plants.ORISPL) - set(totals))
     plants = plants[plants.ORISPL.isin(totals)].copy()
     plants["water"] = plants.ORISPL.map(totals)
@@ -270,7 +283,43 @@ def local_water(needed, flows, aware, plant_path, cooling_path,
     return local, methods, sorted(set(ignored))
 
 
+def water_range(counties, aware, zones, flows, paths, allow_unresolved, selected_zone, selected_grid,
+                cache=None):
+    """Find the range among counties for which this model can calculate a value."""
+    zone_counties = {}
+    excluded = 0
+    for _, county in counties.iterrows():
+        if county.GEOID not in aware.index:
+            excluded += 1
+            continue
+        try:
+            zone = site_zone(county, counties.crs, zones)
+        except ValueError:
+            excluded += 1
+            continue
+        zone_counties.setdefault(zone, []).append(county.GEOID)
+    values = []
+    cache = {} if cache is None else cache
+    # A grid factor is shared by its counties; skip grids with incomplete inputs.
+    for zone, fips_codes in zone_counties.items():
+        try:
+            if zone == selected_zone:
+                grid_value = selected_grid
+            else:
+                needed = {zone} | {source for source, value in flows[zone]["imports"].items() if value > 0}
+                local, _, _ = local_water(needed, flows, aware, paths["plants"], paths["cooling"],
+                                          paths["plant_counties"], counties, zones, allow_unresolved, cache)
+                grid_value = grid_stress(zone, flows, local)["grid_water_stress"]
+            values.extend((float(aware.loc[fips, "annual_cf"]) + grid_value) / 2 for fips in fips_codes)
+        except (ValueError, KeyError):
+            excluded += len(fips_codes)
+    if not values:
+        raise ValueError("No counties have calculable water stress for normalization")
+    return min(values), max(values), len(values), excluded
+
+
 def main(argv=None):
+    """Parse command-line inputs and run the water stress workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("county", help="Five-digit 2020 county FIPS or county name with --state")
     parser.add_argument("--state", help="CONUS state abbreviation")
@@ -296,22 +345,31 @@ def main(argv=None):
         aware = load_aware(paths["aware"])
         counties = load_counties(paths["counties"])
         county = select_county(counties, args.county, args.state)
-        site = select_site(aware, county.GEOID, args.state)
+        if county.GEOID not in aware.index:
+            raise ValueError(f"County {county.GEOID} is missing from AWARE-US; use 2020 boundaries")
+        site = aware.loc[county.GEOID]
         zones = load_zones(paths["zones"])
         zone = site_zone(county, counties.crs, zones)
         flows = load_flows(paths["power"])
         if zone not in flows:
             raise ValueError(f"{zone}: missing annual electricity data")
         needed = {zone} | {source for source, value in flows[zone]["imports"].items() if value > 0}
+        cache = {}
         local, methods, ignored = local_water(needed, flows, aware, paths["plants"], paths["cooling"],
-                                             paths["plant_counties"], counties, zones, allow_unresolved)
+                                             paths["plant_counties"], counties, zones, allow_unresolved, cache)
         if ignored:
             print(f"warning: ignoring unresolved plants {ignored}; their water consumption is excluded",
                   file=sys.stderr)
         grid = grid_stress(zone, flows, local)
-        result = {"county_fips": county.GEOID, "county_name": county.NAMELSAD,
+        minimum, maximum, included, excluded = water_range(
+            counties, aware, zones, flows, paths, allow_unresolved, zone, grid["grid_water_stress"], cache)
+        raw_score = (float(site.annual_cf) + grid["grid_water_stress"]) / 2
+        result = {"normalized_score": suitability(raw_score, minimum, maximum),
+                  "normalization": {"minimum": minimum, "maximum": maximum,
+                                    "included_counties": included, "excluded_counties": excluded},
+                  "county_fips": county.GEOID, "county_name": county.NAMELSAD,
                   "state": site.STUSPS, "year": 2023, "zone": zone,
-                  "water_stress": (float(site.annual_cf) + grid["grid_water_stress"]) / 2,
+                  "water_stress": raw_score,
                   "site_water_stress": float(site.annual_cf), **grid,
                   "site_weight": 0.5, "grid_weight": 0.5, "unit": "AWARE-US factor",
                   "allow_unresolved": allow_unresolved, "ignored_unresolved_plant_codes": ignored,
@@ -323,7 +381,7 @@ def main(argv=None):
         parser.exit(2, f"error: {error}\n")
     if site.fill_method != "aware_us" or any(method != "aware_us" for method in methods):
         print("warning: using previously filled AWARE-US county factors; see --json for fill methods", file=sys.stderr)
-    print(json.dumps(result, indent=2, allow_nan=False) if args.json else f"{result['water_stress']:g}")
+    print(json.dumps(result, indent=2, allow_nan=False) if args.json else f"{result['normalized_score']:g}")
     return 0
 
 

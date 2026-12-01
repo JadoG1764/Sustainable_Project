@@ -4,7 +4,11 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import unittest
+
+import county_resolution as counties
 
 import geopandas as gpd
 from shapely.geometry import box
@@ -74,15 +78,15 @@ class CountyMappingTests(unittest.TestCase):
     def test_fips_and_names_resolve_same_county(self):
         for county, state in [("49035", None), ("salt lake", "ut"), ("Salt Lake County", "UT")]:
             with self.subTest(county=county):
-                self.assertEqual(ci.select_county(self.counties, county, state)["GEOID"], "49035")
+                self.assertEqual(counties.select_county(self.counties, county, state)["GEOID"], "49035")
 
     def test_invalid_nonconus_and_ambiguous_inputs_fail(self):
         for county, state in [("2035", None), ("02013", None), ("15001", None),
                               ("72001", None), ("99999", None), ("Salt Lake", None),
                               ("49035", "CA"), ("49035", "HI"), ("Baltimore", "MD")]:
             with self.subTest(county=county, state=state), self.assertRaises(ValueError):
-                ci.select_county(self.counties, county, state)
-        self.assertEqual(ci.select_county(self.counties, "Baltimore city", "MD")["GEOID"], "24510")
+                counties.select_county(self.counties, county, state)
+        self.assertEqual(counties.select_county(self.counties, "Baltimore city", "MD")["GEOID"], "24510")
 
     def test_contained_point_inherits_value_and_metadata(self):
         result = self.lookup()

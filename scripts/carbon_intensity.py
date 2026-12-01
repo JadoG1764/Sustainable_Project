@@ -14,21 +14,15 @@ import sys
 
 import geopandas as gpd
 
+from county_resolution import ALBERS, CONUS_STATES, DEFAULT_DATA_DIR, county_point, load_counties, select_county
+from normalization import suitability
 
-DEFAULT_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
 YEAR = 2023
-ALBERS = 5070
-# Includes DC and county equivalents; excludes Alaska, Hawaii and territories.
-CONUS_STATES = dict(item.split(":") for item in (
-    "AL:01 AZ:04 AR:05 CA:06 CO:08 CT:09 DE:10 DC:11 FL:12 GA:13 "
-    "ID:16 IL:17 IN:18 IA:19 KS:20 KY:21 LA:22 ME:23 MD:24 MA:25 "
-    "MI:26 MN:27 MS:28 MO:29 MT:30 NE:31 NV:32 NH:33 NJ:34 NM:35 "
-    "NY:36 NC:37 ND:38 OH:39 OK:40 OR:41 PA:42 RI:44 SC:45 SD:46 "
-    "TN:47 TX:48 UT:49 VT:50 VA:51 WA:53 WV:54 WI:55 WY:56"
-).split())
 
 
 def read_json(path):
+    """Read a local UTF-8 JSON source."""
     with Path(path).open(encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -72,47 +66,6 @@ def load_carbon(path):
     return result
 
 
-def load_counties(path):
-    path = Path(path).resolve()
-    if not path.is_file():
-        raise FileNotFoundError(f"County boundary file not found: {path}")
-    source = f"zip://{path}" if path.suffix.lower() == ".zip" else str(path)
-    counties = gpd.read_file(source)
-    required = {"STATEFP", "GEOID", "NAME", "NAMELSAD", "geometry"}
-    if not required.issubset(counties.columns) or counties.crs is None:
-        raise ValueError("County boundaries need a CRS and Census STATEFP/GEOID/NAME/NAMELSAD fields")
-    return counties[counties["STATEFP"].isin(CONUS_STATES.values())].copy()
-
-
-def select_county(counties, county, state=None):
-    """Accept a five-digit FIPS code or an exact Census name plus state code."""
-    county = " ".join(county.split())
-    if state is not None:
-        state = state.strip().upper()
-        if state not in CONUS_STATES:
-            raise ValueError("State must be a CONUS two-letter abbreviation (including DC)")
-    if county.isdecimal():
-        if len(county) != 5 or county[:2] not in CONUS_STATES.values():
-            raise ValueError("Use a five-digit CONUS county FIPS code, preserving leading zeros")
-        matches = counties[counties["GEOID"] == county]
-    else:
-        if state is None:
-            raise ValueError("County names require --state, for example 'Salt Lake' --state UT")
-        name = county.casefold()
-        matches = counties[
-            (counties["STATEFP"] == CONUS_STATES[state])
-            & ((counties["NAME"].str.casefold() == name)
-               | (counties["NAMELSAD"].str.casefold() == name))
-        ]
-    if state is not None:
-        matches = matches[matches["STATEFP"] == CONUS_STATES[state]]
-    if matches.empty:
-        raise ValueError(f"CONUS county {county!r} not found; check its FIPS, state and boundary vintage")
-    if len(matches) != 1:
-        raise ValueError(f"County {county!r} is ambiguous; use its five-digit FIPS or full Census label")
-    return matches.iloc[0]
-
-
 def load_zones(path):
     """Use service-area features only; convex hulls would invent coverage."""
     features = []
@@ -139,15 +92,7 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
         raise ValueError("Maximum distance must be finite and nonnegative")
     if zones.crs is None or zones.crs.to_epsg() != ALBERS or zones.empty:
         raise ValueError("Zone boundaries must be nonempty and projected to EPSG:5070")
-    geometry = gpd.GeoSeries([county.geometry], crs=county_crs).to_crs(ALBERS).iloc[0]
-    if geometry is None or geometry.is_empty or not geometry.is_valid:
-        raise ValueError(f"{county['GEOID']}: empty or invalid county geometry")
-    point = geometry.centroid
-    point_method = "centroid"
-    if not geometry.covers(point):
-        point = geometry.representative_point()
-        point_method = "interior_point"
-
+    point, point_method = county_point(county, county_crs)
     candidates = zones[zones.geometry.covers(point)]
     distance_km = 0.0
     method = "point_in_zone"
@@ -168,12 +113,16 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
     if zone not in carbon:
         raise ValueError(f"{zone}: no {YEAR} carbon intensity; refusing to substitute another zone")
     row = carbon[zone]
+    values = [item["carbonIntensity"] for item in carbon.values()]
+    minimum, maximum = min(values), max(values)
     lonlat = gpd.GeoSeries([point], crs=ALBERS).to_crs(4326).iloc[0]
     state = next(code for code, fips in CONUS_STATES.items() if fips == county["STATEFP"])
     return {
         "county_fips": county["GEOID"], "county_name": county["NAMELSAD"],
         "state": state, "year": YEAR, "zone": zone,
         "carbon_intensity": row["carbonIntensity"], "unit": "gCO2eq/kWh",
+        "normalized_score": suitability(row["carbonIntensity"], minimum, maximum),
+        "normalization": {"minimum": minimum, "maximum": maximum, "scope": "all loaded zones"},
         "emission_factor_type": row["emissionFactorType"], "flow_traced": row["flowTraced"],
         "is_estimated": row["isEstimated"], "estimation_method": row.get("estimationMethod"),
         "mapping_method": method, "point_method": point_method,
@@ -183,6 +132,7 @@ def county_carbon_intensity(county, county_crs, zones, carbon, max_distance_km=5
 
 
 def main(argv=None):
+    """Parse command-line inputs and run the carbon intensity workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("county", help="Five-digit county FIPS, or county name with --state")
     parser.add_argument("--state", help="Two-letter CONUS state abbreviation, e.g. UT")
@@ -218,7 +168,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print(f"{result['carbon_intensity']:g}")
+        print(f"{result['normalized_score']:g}")
     return 0
 
 

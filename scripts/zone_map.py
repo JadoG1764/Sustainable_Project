@@ -31,6 +31,7 @@ INK, INK_MUTED, BOUNDARY, SURFACE = "#0b0b0b", "#52514e", "#3d3d3a", "#fcfcfb"
 
 
 def load_conus(data_dir):
+    """Dissolve CONUS county boundaries into a geographic outline and projected states."""
     counties = gpd.read_file(f"zip://{data_dir / 'raw/counties/cb_2020_us_county_500k.zip'}")
     counties = counties[~counties["STATEFP"].isin(NON_CONUS_STATEFP)]
     states = counties.dissolve(by="STATEFP")
@@ -38,6 +39,7 @@ def load_conus(data_dir):
 
 
 def load_zones(data_dir):
+    """Load CONUS Electricity Maps service-area features, dissolved by zone name."""
     geo = json.loads((data_dir / "raw/zones/geo.generated.json").read_text())["zoneToGeometryFeatures"]
     feats = [f for zone, fs in geo.items() if zone.startswith("US-") and not zone.startswith(("US-AK", "US-HI")) for f in fs]
     zones = gpd.GeoDataFrame.from_features(feats, crs=4326).dissolve(by="zoneName").reset_index()
@@ -45,6 +47,7 @@ def load_zones(data_dir):
 
 
 def build_cells(conus, resolution):
+    """Return sorted H3 cells whose centers lie in the CONUS outline."""
     cells = set()
     for poly in getattr(conus, "geoms", [conus]):
         cells |= set(h3.geo_to_cells(poly.__geo_interface__, resolution))
@@ -54,6 +57,7 @@ def build_cells(conus, resolution):
 
 
 def assign_zones(cells, zones):
+    """Assign cell centers to polygons, then nearest zones for uncovered points."""
     joined = gpd.sjoin(cells, zones, predicate="within", how="left").drop(columns="index_right")
     joined = joined[~joined.index.duplicated()]
     missing = joined["zone"].isna()
@@ -78,11 +82,13 @@ def neighbor_colors(zones):
 
 
 def hex_polygons(cells):
+    """Convert H3 cell IDs to projected hexagon polygons for plotting."""
     polys = [Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(c)]) for c in cells["h3"]]
     return cells.drop(columns="geometry").set_geometry(gpd.GeoSeries(polys, crs=4326)).to_crs(ALBERS)
 
 
 def plot(hexes, zones, states, carbon, resolution, out_path):
+    """Save a static zone/carbon map with a regional zoom and coverage summary."""
     zones_a = zones.to_crs(ALBERS)
     fills = neighbor_colors(zones)
     hexes = hexes.merge(carbon, on="zone", how="left")
@@ -159,9 +165,11 @@ def plot(hexes, zones, states, carbon, resolution, out_path):
     ax_note.text(0, 1, "\n".join(lines), va="top", ha="left", fontsize=10, color=INK, family="monospace")
 
     fig.savefig(out_path, dpi=150, facecolor=SURFACE)
+    plt.close(fig)
 
 
 def main():
+    """Build an H3 zone assignment table and save a static zone/carbon map."""
     data_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
     resolution = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     out_dir = data_dir / "processed"

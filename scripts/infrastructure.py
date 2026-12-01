@@ -13,7 +13,7 @@ import sys
 import geopandas as gpd
 from shapely.geometry import shape
 
-from carbon_intensity import ALBERS, DEFAULT_DATA_DIR, load_counties, select_county
+from county_resolution import ALBERS, DEFAULT_DATA_DIR, county_point, load_counties, select_county
 
 
 DESIGN_LOAD_MW = 100.0
@@ -29,6 +29,7 @@ DEFAULT_MAX_DISTANCE_KM = 50.0
 
 
 def positive_number(value, label):
+    """Require a finite positive number, excluding booleans."""
     if (isinstance(value, bool) or not isinstance(value, (int, float))
             or not math.isfinite(value) or value <= 0):
         raise ValueError(f'{label} must be finite and positive')
@@ -104,17 +105,7 @@ def county_infrastructure(county, county_crs, lines,
     positive_number(max_distance_km, 'Maximum distance')
     if lines.empty or lines.crs is None or lines.crs.to_epsg() != ALBERS:
         raise ValueError('Transmission lines must be nonempty and projected to EPSG:5070')
-    source_geometry = county.geometry
-    if (county_crs is None or source_geometry is None or source_geometry.is_empty
-            or not source_geometry.is_valid
-            or source_geometry.geom_type not in ('Polygon', 'MultiPolygon')):
-        raise ValueError('County must have a CRS and a nonempty valid polygon')
-    geometry = gpd.GeoSeries([source_geometry], crs=county_crs).to_crs(ALBERS).iloc[0]
-    point = geometry.centroid
-    point_method = 'centroid'
-    if not geometry.covers(point):
-        point = geometry.representative_point()
-        point_method = 'interior_point'
+    point, point_method = county_point(county, county_crs)
     # Segment distance, not distance to vertices, endpoints, or the county edge.
     distances = lines.geometry.distance(point)
     if not all(math.isfinite(value) and value >= 0 for value in distances):
@@ -125,7 +116,7 @@ def county_infrastructure(county, county_crs, lines,
     lonlat = gpd.GeoSeries([point], crs=ALBERS).to_crs(4326).iloc[0]
     return {
         'county_fips': county['GEOID'], 'county_name': county['NAMELSAD'],
-        'infrastructure_score': float(max(0.0, min(1.0, 1 - distance_km / max_distance_km))),
+        'infrastructure_score': max(0.0, 1 - distance_km / max_distance_km),
         'distance_to_line_km': distance_km, 'max_distance_km': float(max_distance_km),
         'nearest_line_id': int(nearest['OBJECTID_1']),
         'nearest_line_voltage_kv': float(nearest['VOLTAGE']),
@@ -136,6 +127,7 @@ def county_infrastructure(county, county_crs, lines,
 
 
 def main(argv=None):
+    """Parse command-line inputs and run the infrastructure workflow."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('county', help='Five-digit CONUS county FIPS, or name with --state')
     parser.add_argument('--state', help='Two-letter CONUS state abbreviation, e.g. UT')
@@ -156,6 +148,18 @@ def main(argv=None):
         county = select_county(counties, args.county, args.state)
         lines = load_transmission(pages_dir, args.min_voltage_kv)
         result = county_infrastructure(county, counties.crs, lines, args.max_distance_km)
+        # Normalize the selected raw distance score against every loaded county.
+        projected = counties.to_crs(ALBERS)
+        points = projected.geometry.centroid
+        points = points.where(projected.geometry.covers(points), projected.geometry.representative_point())
+        _, distances = lines.sindex.nearest(points, return_distance=True)
+        scores = [max(0.0, 1 - float(distance) / (args.max_distance_km * 1000))
+                  for distance in distances]
+        minimum, maximum = min(scores), max(scores)
+        raw = result['infrastructure_score']
+        result['normalized_score'] = 1.0 if minimum == maximum else (raw - minimum) / (maximum - minimum)
+        result['normalization'] = {'minimum': minimum, 'maximum': maximum,
+                                   'scope': 'all loaded CONUS counties'}
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f'error: {exc}\n')
     result['min_voltage_kv'] = args.min_voltage_kv
@@ -164,7 +168,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print(str(result['infrastructure_score']))
+        print(str(result['normalized_score']))
     return 0
 
 

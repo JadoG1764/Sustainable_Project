@@ -8,6 +8,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import warnings
+from unittest.mock import patch
 
 import geopandas as gpd
 from openpyxl import Workbook, load_workbook
@@ -52,6 +54,20 @@ class WaterStressTests(unittest.TestCase):
         workbook.save(self.cooling)
         workbook.close()
 
+    def test_cooling_read_filters_only_print_footer_warning(self):
+        def read(*args, **kwargs):
+            warnings.warn_explicit(
+                "Cannot parse header or footer so it will be ignored", UserWarning,
+                "header_footer.py", 48, module="openpyxl.worksheet.header_footer")
+            warnings.warn("other workbook warning", UserWarning)
+            return "cells"
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with patch.object(ws.pd, "read_excel", side_effect=read):
+                self.assertEqual(ws.read_cooling_excel(self.cooling, usecols=["Plant Code"]), "cells")
+        self.assertEqual([str(w.message) for w in caught], ["other workbook warning"])
+
     def test_power_loading_rejects_invalid_year_basis_and_values(self):
         path = self.data / "power.json"
         row = {"zone": "US-TEST-A", "datetime": "2023-01-01T00:00:00Z",
@@ -76,18 +92,9 @@ class WaterStressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ws.load_flows(path)
 
-    def test_county_lookup_accepts_fips_and_name_and_preserves_fill_method(self):
+    def test_aware_preserves_fill_method_and_rejects_invalid_counties(self):
         aware = ws.load_aware(self.aware)
-        for name, state in [("49035", None), ("salt lake", "ut"), ("Salt Lake County", "UT")]:
-            self.assertEqual(ws.select_site(aware, name, state).name, "49035")
-        self.assertEqual(ws.select_site(aware, "49049")["fill_method"], "neighbor_mean")
-
-    def test_invalid_missing_nonconus_and_mismatched_counties_fail(self):
-        aware = ws.load_aware(self.aware)
-        for name, state in [("4903", None), ("02013", None), ("99999", None),
-                            ("Salt Lake", None), ("49035", "CA")]:
-            with self.subTest(name=name), self.assertRaises(ValueError):
-                ws.select_site(aware, name, state)
+        self.assertEqual(aware.loc["49049", "fill_method"], "neighbor_mean")
         for values, fips in [(("", 10), ("49035", "49049")),
                              ((-1, 10), ("49035", "49049")),
                              (("nan", 10), ("49035", "49049")),
@@ -95,6 +102,16 @@ class WaterStressTests(unittest.TestCase):
             self.write_aware(values, fips)
             with self.assertRaises(ValueError):
                 ws.load_aware(self.aware)
+
+    def test_cooling_cache_keeps_unfiltered_records_for_later_zones(self):
+        self.cooling_rows += [[2, "B", 2023, month, 3] for month in range(1, 13)]
+        self.write_cooling()
+        cache = {}
+        with patch.object(ws, 'read_cooling_excel', wraps=ws.read_cooling_excel) as read:
+            self.assertEqual(ws.load_cooling(self.cooling, {1}, cache=cache), {1: 12})
+            self.assertEqual(ws.load_cooling(self.cooling, {2}, cache=cache), {2: 36})
+            read.assert_called_once()
+        self.assertEqual(len(cache['cooling']), 24)
 
     def test_cooling_sums_system_months_not_withdrawals_or_generators(self):
         self.cooling_rows += [[1, "B", 2023, month, 3] for month in range(1, 13)]
@@ -246,7 +263,7 @@ class WaterStressTests(unittest.TestCase):
                 self.assertEqual(result["grid_fill_methods"], ["aware_us", "neighbor_mean"])
                 self.assertEqual(result["site_fill_method"], "aware_us")
             else:
-                self.assertEqual(float(output.getvalue()), 5)
+                self.assertEqual(float(output.getvalue()), 1.0)
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
             ws.main(["99999"] + args[1:])
         self.assertEqual(error.exception.code, 2)
@@ -298,7 +315,7 @@ class WaterStressTests(unittest.TestCase):
         output = StringIO()
         with redirect_stdout(output), redirect_stderr(StringIO()):
             self.assertEqual(ws.main(args + ["--plant-counties", str(mapping)]), 0)
-        self.assertEqual(float(output.getvalue()), 5)
+        self.assertEqual(float(output.getvalue()), 1.0)
         # Existing eGRID plants with unknown BA codes must also be scoped.
         workbook = load_workbook(plants)
         workbook["PLNT23"].append([2023, "49", "051", 3, "UNKNOWN"])
