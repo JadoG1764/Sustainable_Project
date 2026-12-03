@@ -120,12 +120,25 @@ class WaterStressTests(unittest.TestCase):
 
     def test_missing_negative_duplicate_and_incomplete_cooling_fail(self):
         original = self.cooling_rows.copy()
-        for bad in [" ", -1, "nan"]:
+        for bad in [" ", -20, "nan", "inf"]:  # -20 makes the annual total negative
             self.cooling_rows = [[1, "A", 2023, 1, bad]] + original[1:]
             self.write_cooling()
-            with self.assertRaises(ValueError):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
                 ws.load_cooling(self.cooling, {1})
-        for rows in [original + original[:1], original[:-1],
+        # A negative month is a reported correction: the year is netted as reported.
+        self.cooling_rows = [[1, "A", 2023, 1, -5]] + original[1:]
+        self.write_cooling()
+        self.assertEqual(ws.load_cooling(self.cooling, {1}), {1: 6})
+        # Netting is per plant: a negative system is offset by the plant's other systems.
+        self.cooling_rows = ([[1, "A", 2023, 1, -20]] + original[1:]
+                             + [[1, "B", 2023, month, 2] for month in range(1, 13)])
+        self.write_cooling()
+        self.assertEqual(ws.load_cooling(self.cooling, {1}), {1: 15})
+        # A shared system repeated per boiler with identical values counts once.
+        self.cooling_rows = original + original
+        self.write_cooling()
+        self.assertEqual(ws.load_cooling(self.cooling, {1}), {1: 12})
+        for rows in [original + [[1, "A", 2023, 1, 99]], original[:-1],
                      [[1, "A", 2022, 1, 1]] + original[1:]]:
             self.cooling_rows = rows
             self.write_cooling()
@@ -343,6 +356,132 @@ class WaterStressTests(unittest.TestCase):
         self.assertEqual(result["water_stress"], 6)
         self.assertIn("[1, 3]", errors.getvalue())
 
+    def write_egrid(self, rows):
+        path = self.data / "raw/egrid/egrid2023_data_rev2.xlsx"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "PLNT23"
+        sheet.append(["Year", "State", "County", "Plant", "BA"])
+        sheet.append(["YEAR", "FIPSST", "FIPSCNTY", "ORISPL", "BACODE"])
+        for row in rows:
+            sheet.append(row)
+        workbook.save(path)
+        workbook.close()
+        return path
+
+    def test_county_corrections_validate_and_fill_only_blank_codes(self):
+        packaged = ws.load_county_corrections(ws.DEFAULT_COUNTY_CORRECTIONS)
+        self.assertEqual(packaged, {7897: "01001", 55271: "01001", 55440: "01001",
+                                    55269: "28033", 54081: "51760"})
+        path = self.data / "corrections.csv"
+        header = "plant_code,state,county_fips,source\n"
+        for body in ["1,UT,49035,EIA\n1,UT,49035,EIA\n", "1,UT,6037,EIA\n",
+                     "1,CA,49035,EIA\n", "1,UT,49035, \n"]:
+            path.write_text(header + body)
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                ws.load_county_corrections(path)
+        plants = ws.pd.DataFrame({"ORISPL": [1, 2, 3], "FIPSST": ["49", "49", "49"],
+                                  "FIPSCNTY": [None, "049", "000"]})
+        fixed = ws.apply_county_corrections(plants, {1: "49035", 2: "49049", 3: "49035", 99: "49035"})
+        self.assertEqual(fixed.FIPSCNTY.tolist(), ["035", "049", "035"])
+        self.assertTrue(ws.pd.isna(plants.FIPSCNTY.iloc[0]))  # input is not modified
+        for corrections in [{2: "49035"}, {1: "06037"}]:
+            with self.subTest(corrections=corrections), self.assertRaisesRegex(ValueError, "conflicts"):
+                ws.apply_county_corrections(plants, corrections)
+
+    def test_international_imports_are_excluded_and_reported(self):
+        flows = {"US-A": {"production": 100, "imports": {"US-B": 50, "CA-QC": 50, "MX-BC": 0},
+                          "exports": 0},
+                 "US-B": {"production": 100, "imports": {}, "exports": 0}}
+        self.assertEqual(ws.required_zones("US-A", flows), {"US-A", "US-B"})
+        self.assertEqual(ws.required_zones("local", {"local": {"imports": {"source": 1}}}),
+                         {"local", "source"})
+        self.assertTrue(ws.is_international("CA-QC") and ws.is_international("MX"))
+        self.assertFalse(ws.is_international("US-NW-BPAT") or ws.is_international("source"))
+        local = {"US-A": {"water": 10, "weighted_water": 20}, "US-B": {"water": 10, "weighted_water": 100}}
+        result = ws.grid_stress("US-A", flows, local)
+        # US sources only: 10 MG at CF 2 locally, 5 MG at CF 10 imported.
+        self.assertAlmostEqual(result["grid_water_stress"], (20 + 50) / 15)
+        self.assertEqual(result["excluded_international_imports"], ["CA-QC"])
+        self.assertAlmostEqual(result["excluded_international_import_share"], 0.25)
+        self.assertEqual(result["source_zones"], ["US-A", "US-B"])
+
+    def test_zero_cooling_zone_contributes_no_water_but_omitted_plants_still_fail(self):
+        flows = {"US-TEST-A": {"production": 100, "imports": {"US-TEST-B": 100}, "exports": 0,
+                               "possibly_thermal": 100},
+                 "US-TEST-B": {"production": 100, "imports": {}, "exports": 0, "possibly_thermal": 0}}
+        aware = ws.load_aware(self.aware)
+        corrections = self.data / "corrections.csv"
+        corrections.write_text("plant_code,state,county_fips,source\n1,UT,49035,EIA-860\n")
+        # Plant 1 has a blank eGRID county code that the correction fills.
+        plants = self.write_egrid([[2023, "49", None, 1, "A"]])
+        args = (flows, aware, plants, self.cooling, ws.DEFAULT_PLANT_COUNTIES, None, None)
+        local, _, ignored = ws.local_water({"US-TEST-A", "US-TEST-B"}, *args,
+                                           county_corrections_path=corrections)
+        self.assertEqual(local["US-TEST-A"], {"water": 12, "weighted_water": 24, "cooling_plants": 1})
+        self.assertEqual(local["US-TEST-B"], {"water": 0.0, "weighted_water": 0.0, "cooling_plants": 0})
+        self.assertEqual(ignored, [])
+        result = ws.grid_stress("US-TEST-A", flows, local)
+        self.assertEqual(result["grid_water_stress"], 2)
+        self.assertEqual(result["zero_cooling_source_zones"], ["US-TEST-B"])
+        with self.assertRaisesRegex(ValueError, "AWARE-US"):  # blank county without a correction
+            ws.local_water({"US-TEST-A"}, *args, county_corrections_path=None)
+        # Without plants, a zone with thermal/unknown generation (or an unreported mix) is missing.
+        for thermal in (5, None):
+            flows["US-TEST-B"]["possibly_thermal"] = thermal
+            local, _, _ = ws.local_water({"US-TEST-A", "US-TEST-B"}, *args, county_corrections_path=corrections)
+            with self.subTest(thermal=thermal):
+                self.assertNotIn("US-TEST-B", local)
+        flows["US-TEST-B"]["possibly_thermal"] = 0
+        # A zone whose only plant is omitted as unresolved is missing, not zero.
+        self.write_egrid([[2023, "49", "035", 1, "A"], [2023, "49", "049", 2, "B"]])
+        self.cooling_rows += [[2, "B", 2023, month, " "] for month in range(1, 13)]
+        self.write_cooling()
+        local, _, ignored = ws.local_water({"US-TEST-A", "US-TEST-B"}, *args, allow_unresolved=True)
+        self.assertNotIn("US-TEST-B", local)
+        self.assertEqual(ignored, [2])
+        with self.assertRaisesRegex(ValueError, "US-TEST-B"):
+            ws.grid_stress("US-TEST-A", flows, local)
+
+    def test_power_loading_records_possibly_thermal_generation(self):
+        path = self.data / "power.json"
+        row = {"zone": "US-TEST-A", "datetime": "2023-01-01T00:00:00Z", "powerProductionTotal": 100,
+               "powerImportBreakdown": {}, "powerExportTotal": 0,
+               "powerProductionBreakdown": {"hydro": 60, "gas": 30, "unknown": 10, "coal": None}}
+        payload = {"zone": "US-TEST-A", "temporalGranularity": "yearly", "aggregationPeriod": "yearly",
+                   "data": [row]}
+        path.write_text(json.dumps({"US-TEST-A": payload}))
+        self.assertEqual(ws.load_flows(path)["US-TEST-A"]["possibly_thermal"], 40)
+        row["powerProductionBreakdown"] = {"hydro": 100, "solar": 5}
+        path.write_text(json.dumps({"US-TEST-A": payload}))
+        self.assertEqual(ws.load_flows(path)["US-TEST-A"]["possibly_thermal"], 0)
+
+    def test_plant_zone_overrides_validate_and_reassign_matching_ba(self):
+        self.assertEqual(ws.load_zone_overrides(ws.DEFAULT_ZONE_OVERRIDES), {2706: ("CPLE", "CPLW")})
+        path = self.data / "overrides.csv"
+        header = "plant_code,egrid_ba,ba,source\n"
+        for body in ["1,A,B,EIA\n1,A,B,EIA\n", "1,A, ,EIA\n", "1,A,B,\n"]:
+            path.write_text(header + body)
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                ws.load_zone_overrides(path)
+        plants = ws.pd.DataFrame({"ORISPL": [1, 2], "BACODE": ["A", "A"]})
+        self.assertEqual(ws.apply_zone_overrides(plants, {1: ("A", "B"), 99: ("A", "B")}).BACODE.tolist(),
+                         ["B", "A"])
+        self.assertEqual(plants.BACODE.tolist(), ["A", "A"])  # input is not modified
+        with self.assertRaisesRegex(ValueError, "review"):
+            ws.apply_zone_overrides(plants, {1: ("C", "B")})
+        # The override moves the plant's water into the assigned zone.
+        flows = {"US-TEST-A": {"production": 100, "imports": {}, "exports": 0, "possibly_thermal": 100},
+                 "US-TEST-B": {"production": 100, "imports": {}, "exports": 0, "possibly_thermal": 100}}
+        egrid = self.write_egrid([[2023, "49", "035", 1, "A"]])
+        path.write_text(header + "1,A,B,Electricity Maps\n")
+        local, _, _ = ws.local_water({"US-TEST-A", "US-TEST-B"}, flows, ws.load_aware(self.aware), egrid,
+                                     self.cooling, ws.DEFAULT_PLANT_COUNTIES, None, None,
+                                     zone_overrides_path=path)
+        self.assertEqual(set(local), {"US-TEST-B"})
+        self.assertEqual(local["US-TEST-B"]["water"], 12)
+
     def test_allow_missing_consumption_excludes_whole_plants(self):
         original = self.cooling_rows.copy()
         good = [[2, "B", 2023, month, 3] for month in range(1, 13)]
@@ -356,12 +495,12 @@ class WaterStressTests(unittest.TestCase):
         self.cooling_rows = original[:-1] + good
         self.write_cooling()
         self.assertEqual(ws.load_cooling(self.cooling, {1, 2, 3}, True), {2: 36})
-        for bad in [-1, "invalid", "inf"]:
+        for bad in [-20, "invalid", "inf"]:
             self.cooling_rows = [[1, "A", 2023, 1, bad]] + original[1:] + good
             self.write_cooling()
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 ws.load_cooling(self.cooling, {1, 2}, True)
-        self.cooling_rows = original + original[:1] + good
+        self.cooling_rows = original + [[1, "A", 2023, 1, 99]] + good
         self.write_cooling()
         with self.assertRaises(ValueError):
             ws.load_cooling(self.cooling, {1, 2}, True)

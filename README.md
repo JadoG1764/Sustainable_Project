@@ -369,6 +369,20 @@ The EIA-860 plant workbook used for verification is saved locally at
 59784, the 2023 EIA file lists SRP as operator and TEPC as balancing authority.
 The calculation uses TEPC; operator and balancing authority are separate fields.
 
+Two more Git-tracked lookups correct eGRID records, each row with its source:
+
+- `lookups/egrid_county_corrections.csv` fills the **blank eGRID county codes** of five
+  cooling plants: 7897, 55271 and 55440 (Autauga, AL, `01001`), 55269 (DeSoto, MS,
+  `28033`) and 54081 (Richmond city, VA, `51760`). Each was verified against the
+  EIA-860 2023 county name and the plant's coordinates. A correction applies only where
+  eGRID's county code is blank; a conflicting eGRID value is an error.
+- `lookups/plant_zone_overrides.csv` reassigns a plant's balancing authority when
+  Electricity Maps counts its generation in another zone. Asheville (2706) is listed as
+  CPLE in eGRID and EIA-860, but Electricity Maps reports its ~3.7 TWh of gas/unknown
+  generation in `US-CAR-CPLW`, whose eGRID plants are otherwise solar and batteries, so
+  its cooling water is assigned to CPLW. An override applies only while eGRID still
+  shows the expected original authority.
+
 ### Run
 
 Example: look up water stress for **Salt Lake County, Utah** (FIPS `49035`):
@@ -397,13 +411,14 @@ To omit unresolved grid assignments or missing/incomplete cooling consumption:
 listed in a stderr warning and JSON's `ignored_unresolved_plant_codes`. The result
 excludes their water consumption. A missing consumption value or missing monthly
 record excludes the **entire plant**, including all of its cooling systems, rather
-than using a partial annual total. Missing electricity-source data, malformed or
-negative consumption values, duplicate records, and zero total water weights still
-fail.
+than using a partial annual total. Missing electricity-source data, nonnumeric or
+infinite consumption values, conflicting duplicate records, negative annual plant
+totals, and zero total water weights still fail.
 
 Use `--data-dir /path/to/data` for another data folder or `--counties` for county
 boundaries matching the AWARE-US identifiers. Use `--plant-counties` to supply a
-different verified plant/county mapping.
+different verified plant/county mapping, and `--county-corrections` or
+`--plant-zone-overrides` to replace the eGRID correction lookups above.
 
 ### Outputs
 
@@ -417,7 +432,26 @@ Grid stress weights plant-county factors by **water consumption**, not withdrawa
 or generation. Direct imports use each source zone's reported cooling consumption
 per unit of electricity production. Exports remove a proportional share of water
 from all sources; this reduces retained water but leaves its weighted factor
-unchanged. Imports are traced one hop only.
+unchanged. Imports are traced one hop only. JSON also lists source zones that
+contributed zero water and any excluded international imports with their share
+of supply.
+
+These data rules apply in both strict and permissive mode:
+
+- **International imports are excluded.** AWARE-US, eGRID and EIA cooling data cover
+  only the US, so imports from Canadian or Mexican zones are left out of grid stress,
+  with a warning and their share of supply in JSON (for example 2.1% for MISO and
+  about 11% for ISO-NE). Water stress therefore reflects only the US share of supply.
+- **Zones without cooling plants contribute zero water** only when Electricity Maps
+  also reports no thermal or unknown generation for them (coal, gas, oil, nuclear,
+  biomass, geothermal or unknown), as for the hydro-only Northwest utilities. This
+  follows the exclusion of hydropower (FR-4.4). Any other zone without included
+  cooling plants is missing data and fails the grids that rely on it.
+- **Negative monthly consumption is treated as a reported correction.** Months are
+  summed as reported; only a negative annual plant total is rejected. Seven 2023
+  plants report negative months, all with positive annual totals.
+- **A shared cooling system listed once per boiler** with identical monthly values is
+  counted once (plant 2706, Asheville). Duplicate rows with different values still fail.
 
 ### Limitations
 
@@ -433,9 +467,10 @@ unchanged. Imports are traced one hop only.
   explicitly because relevance cannot be established.
 - Missing consumption values cause an error by default; `--allow-unresolved true`
   omits the affected plants. A plant assigned to a required zone but missing its
-  AWARE-US county factor still fails in permissive mode. Duplicate EIA system/month
-  rows and Canadian imports
-  without source data still cause errors when required for a lookup.
+  AWARE-US county factor still fails in permissive mode. Conflicting duplicate EIA
+  system/month rows still cause errors when required for a lookup. Imperial
+  Irrigation District (`US-CAL-IID`) cannot be calculated because its only cooling
+  plant (389, El Centro) has blank months; CISO, WALC and AZPS import from it.
 - County centroids must lie inside the county and exactly one zone. There is no
   nearest-zone, alternate-point, or overlapping-zone substitution. Plant grid
   membership uses exact eGRID balancing-authority codes matched to zone suffixes;
@@ -451,8 +486,8 @@ unchanged. Imports are traced one hop only.
   annualized. Zero total water weights are
   undefined and cause an error.
 - Normalization covers only calculable counties, not all CONUS counties. The
-  local permissive Salt Lake lookup currently includes **368** counties and excludes
-  **2,740**; these counts depend on the input snapshot and options. Scores therefore
+  local permissive Salt Lake lookup currently includes **3,026** counties and
+  excludes **82**; these counts depend on the input snapshot and options. Scores therefore
   describe the available subset, and resolving gaps can change every county's score.
 - Annual source averages and proportional exports approximate the supplied grid
   mix. The fixed 50/50 blend expresses equal importance of site and grid stress,

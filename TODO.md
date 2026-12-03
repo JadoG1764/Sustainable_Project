@@ -54,15 +54,22 @@ that do not match the available power-data zone suffixes:
 | 55103 | AVRN | 41035 |
 
 - [ ] Review these authority/service-area relationships for 2023. If evidence
-  supports mapping to another modeled zone, implement an explicit, sourced
-  crosswalk with tests. The current CSV supplements plants **absent** from eGRID;
-  adding these four rows there alone will not override their eGRID authorities.
+  supports mapping to another modeled zone, add a sourced row to
+  `lookups/plant_zone_overrides.csv` (eGRID BA, assigned BA, source) with tests.
+  Adding these rows to the absent-plant CSV alone will not override their eGRID
+  authorities.
   If a distinct zone is needed, obtain its annual production/import/export and
   cooling-water data before including it.
-- [ ] Resolve the five missing eGRID county codes using verified EIA-860/FERC
-  locations and 2020 FIPS. Add a sourced correction mechanism for existing eGRID
-  records; the absent-plant supplement alone cannot repair them. A missing county
-  factor for a required grid still blocks permissive mode.
+- [x] Resolve the five missing eGRID county codes using verified EIA-860/FERC
+  locations and 2020 FIPS. Done 2026-12-02: `lookups/egrid_county_corrections.csv`
+  fills plants 7897, 55271, 55440 (Autauga, AL), 55269 (DeSoto, MS) and 54081
+  (Richmond city, VA), verified against EIA-860 2023 county names and coordinates.
+- [ ] Imperial Irrigation District (`US-CAL-IID`): its only cooling plant, 389
+  (El Centro), has blank consumption months, so IID and the zones importing from it
+  (CISO, WALC, AZPS; 64 counties) cannot be calculated. Seek corrected EIA values.
+- [ ] Review `lookups/plant_zone_overrides.csv` if newer data changes it: Asheville
+  (2706) is CPLE in eGRID/EIA-860, but its generation appears in Electricity Maps'
+  `US-CAR-CPLW`, so its cooling water is assigned to CPLW (decided 2026-12-02).
 - [ ] Review blank cooling-consumption cells and incomplete system months in the
   full audit CSV against EIA Summary records and plant/system operating dates.
   Seek corrected reported consumption; do not interpret blank months as zero or
