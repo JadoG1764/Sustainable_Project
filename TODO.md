@@ -67,6 +67,13 @@ that do not match the available power-data zone suffixes:
 - [ ] Imperial Irrigation District (`US-CAL-IID`): its only cooling plant, 389
   (El Centro), has blank consumption months, so IID and the zones importing from it
   (CISO, WALC, AZPS; 64 counties) cannot be calculated. Seek corrected EIA values.
+  Interim decision (2026-12-05): the weight simulation (`simulations/build_scores.py`)
+  uses an estimate for plant 389 by default: the median gal/MWh of 18 nearby closed-cooling
+  gas plants × eGRID generation = 262 MG (`scripts/estimate_cooling_water.py`, which falls
+  back to the national 80th percentile when fewer than 3 peers are nearby). The plant's
+  reported months add up to ~2,420 MG, with blanks only in idle months. One steam unit's
+  ~14,000 gal/MWh looks like a reporting error, so check it with EIA. The strict
+  per-county water CLI is unchanged.
 - [ ] Review `lookups/plant_zone_overrides.csv` if newer data changes it: Asheville
   (2706) is CPLE in eGRID/EIA-860, but its generation appears in Electricity Maps'
   `US-CAR-CPLW`, so its cooling water is assigned to CPLW (decided 2026-12-02).

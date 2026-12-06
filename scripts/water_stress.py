@@ -24,6 +24,7 @@ WATER_COLUMN = "Water Consumption Volume (Million Gallons)"
 DEFAULT_PLANT_COUNTIES = Path(__file__).resolve().parents[1] / "lookups/ferc_plant_counties.csv"
 DEFAULT_COUNTY_CORRECTIONS = Path(__file__).resolve().parents[1] / "lookups/egrid_county_corrections.csv"
 DEFAULT_ZONE_OVERRIDES = Path(__file__).resolve().parents[1] / "lookups/plant_zone_overrides.csv"
+DEFAULT_COOLING_ESTIMATES = Path(__file__).resolve().parents[1] / "lookups/cooling_water_estimates.csv"
 # Electricity Maps sources that may use cooling water; "unknown" is treated as possibly thermal.
 POSSIBLY_THERMAL = ("coal", "gas", "oil", "nuclear", "biomass", "geothermal", "unknown")
 # Electricity Maps zones outside the US use other ISO country prefixes (CA-QC, MX-BC).
@@ -97,15 +98,29 @@ def cooling_records(path, cache=None):
     return frame
 
 
-def load_cooling(path, plant_ids, allow_unresolved=False, cache=None):
+def load_cooling_estimates(path):
+    """Validate estimated annual consumption {plant: million gallons} for incompletely reported plants."""
+    frame = pd.read_csv(path, keep_default_na=False)
+    if not {"plant_code", "annual_mgal", "method", "source"} <= set(frame.columns):
+        raise ValueError("Cooling-water estimates lack required fields")
+    if frame.plant_code.duplicated().any() or frame[["method", "source"]].apply(
+            lambda column: column.astype(str).str.strip().eq("")).any().any():
+        raise ValueError("Cooling-water estimates need unique plants, a method and a source")
+    return {int(row.plant_code): nonnegative(float(row.annual_mgal)) for row in frame.itertuples()}
+
+
+def load_cooling(path, plant_ids, allow_unresolved=False, cache=None, estimates=None):
     """Sum complete 2023 cooling-system months into annual plant consumption.
 
     Reject missing plants, blank consumption, or incomplete systems by default;
     permissive mode excludes the whole affected plant. Nonnumeric or infinite
     values and duplicate system/month records always fail. Negative months are
     accepted as reported corrections: the year is summed as reported, and only
-    a negative annual plant total is rejected.
+    a negative annual plant total is rejected. Plants in estimates (an explicit
+    modeling assumption) use the estimated annual total instead of EIA records.
     """
+    estimates = {code: value for code, value in (estimates or {}).items() if code in plant_ids}
+    plant_ids = set(plant_ids) - set(estimates)
     frame = cooling_records(path, cache)
     frame = frame[frame["Plant Code"].isin(plant_ids)].copy()
     if set(frame["Plant Code"]) != set(plant_ids) and not allow_unresolved:
@@ -145,7 +160,7 @@ def load_cooling(path, plant_ids, allow_unresolved=False, cache=None):
     negative = sorted(code for code, total in totals.items() if total < 0)
     if negative:
         raise ValueError(f"Negative annual EIA cooling-water consumption for plants {negative}")
-    return totals
+    return {**totals, **estimates}
 
 
 def load_flows(path):
@@ -319,12 +334,14 @@ def check_unresolved_plants(plant_counties, needed, counties, zones, allow_unres
 def local_water(needed, flows, aware, plant_path, cooling_path,
                 plant_county_path, counties, zones, allow_unresolved=False, cache=None,
                 county_corrections_path=DEFAULT_COUNTY_CORRECTIONS,
-                zone_overrides_path=DEFAULT_ZONE_OVERRIDES):
+                zone_overrides_path=DEFAULT_ZONE_OVERRIDES, cooling_estimates_path=None):
     """Join cooling plants to county CF and exact eGRID balancing-authority code.
 
     A needed zone with no cooling plants and no thermal or unknown generation in
     Electricity Maps (for example a hydro-only utility) gets zero water. Other
     zones without included plants are left out, so grids depending on them fail.
+    cooling_estimates_path optionally supplies estimated consumption for plants
+    whose EIA reports are incomplete (see scripts/estimate_cooling_water.py).
     """
     ignored = []
     for zone in needed:
@@ -386,7 +403,8 @@ def local_water(needed, flows, aware, plant_path, cooling_path,
         raise ValueError("Expected unique 2023 eGRID plant records")
     if not plants.fips.isin(aware.index).all():
         raise ValueError("Cooling plant county missing from AWARE-US; no geographic substitution")
-    totals = load_cooling(cooling_path, set(plants.ORISPL), allow_unresolved, cache)
+    estimates = load_cooling_estimates(cooling_estimates_path) if cooling_estimates_path is not None else None
+    totals = load_cooling(cooling_path, set(plants.ORISPL), allow_unresolved, cache, estimates)
     ignored.extend(set(plants.ORISPL) - set(totals))
     plants = plants[plants.ORISPL.isin(totals)].copy()
     plants["water"] = plants.ORISPL.map(totals)

@@ -6,10 +6,13 @@ rank well under almost any weighting?** It is a Monte Carlo
 sensitivity analysis (a form of SMAA, Stochastic Multicriteria Acceptability
 Analysis) covering FR-7.4 and AC-5 in [`docs/REQUIREMENTS.md`](../docs/REQUIREMENTS.md).
 
-> **Coverage.** Only counties with all four scores are ranked: currently 3,018 of
-> 3,117. The rest are mainly 64 counties whose grids depend on Imperial Irrigation
-> District (CISO, WALC, AZPS), 17 with centroid issues, and Connecticut's 2023
-> planning regions (see [TODO.md](../TODO.md)). Every county's `missing` field gives
+> **Coverage.** Only counties with all four scores are ranked: currently 3,082 of
+> 3,117. The rest are 17 counties with centroid issues, one whose grid lacks data
+> (US-FLA-HST), and Connecticut's 2023 planning regions (see [TODO.md](../TODO.md)).
+> El Centro (plant 389), the only cooling plant of Imperial Irrigation District (`US-CAL-IID`),
+> has blank EIA consumption months. By default its annual cooling water is estimated from nearby
+> similar plants (`scripts/estimate_cooling_water.py`, `lookups/cooling_water_estimates.csv`).
+> Without the estimate, 64 more counties (CISO, WALC, AZPS grids) could not be scored. Every county's `missing` field gives
 > the reason. When input data or water rules change, rerun `build_scores.py`;
 > earlier sim runs record the hash of the scores they used.
 
@@ -26,7 +29,7 @@ on either):
 
 | Script | Options |
 |---|---|
-| `build_scores.py` | `--data-dir PATH` (default `data/`), `--output PATH`, `--allow-unresolved true\|false` (water only, default `true`) |
+| `build_scores.py` | `--data-dir PATH` (default `data/`), `--output PATH`, `--allow-unresolved true\|false` (water only, default `true`), `--cooling-estimates PATH\|none` (water only; estimated annual cooling water for incompletely reported plants; default `lookups/cooling_water_estimates.csv`) |
 | `run_simulation.py` | `--samples N` (10000), `--seed S` (42), `--alpha A` (1.0), `--top-k K [K ...]` (10 50), `--name LABEL`, `--scores PATH`, `--output-dir PATH` (default `results/sim_runs/`) |
 | `analyze.py` | Same options as `run_simulation.py`; `--output-dir` defaults to `results/analyses/`. The first `--top-k` value sets the shortlist cutoff. About 20 s. |
 | `make_report_figures.py` | `--analysis PATH` (default: latest in `results/analyses/`), `--scores PATH`, `--data-dir PATH`. Writes the PNGs in `results/figures/` used by [`results/ANALYSIS.md`](results/ANALYSIS.md); needs the Census 2023 county boundaries. |
@@ -65,8 +68,8 @@ counties therefore appear separately, each incomplete.
 }
 ```
 
-`metadata` records the baseline weights, raw units, water settings, ignored
-unresolved water plants and county coverage per metric.
+`metadata` records the baseline weights, raw units, water settings (including
+`water_estimated_cooling_mgal`), ignored unresolved water plants and county coverage per metric.
 
 ### `sim_runs/<run id>.json`: steps 2–3, one file per run
 Every run of `run_simulation.py` writes its own file, named

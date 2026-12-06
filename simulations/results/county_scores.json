@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_utc": "2026-12-03T00:10:07+00:00",
+    "generated_utc": "2026-12-06T03:46:22+00:00",
     "metrics": [
       "biodiversity",
       "carbon_intensity",
@@ -242,6 +242,9 @@
       62949,
       63931
     ],
+    "water_estimated_cooling_mgal": {
+      "389": 261.724
+    },
     "raw_units": {
       "biodiversity": "OBI, species\u00b7yr per facility operating year",
       "carbon_intensity": "gCO2eq/kWh (lifecycle, consumption-based, 2023)",
@@ -250,11 +253,11 @@
     },
     "scores": "0-1 suitability, higher is better; same normalization as the per-metric CLIs",
     "counties_total": 3117,
-    "counties_complete": 3018,
+    "counties_complete": 3082,
     "counties_with_metric": {
       "biodiversity": 3109,
       "carbon_intensity": 3109,
-      "water_stress": 3026,
+      "water_stress": 3090,
       "infrastructure": 3109
     }
   },
@@ -1829,24 +1832,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.23313361775033228,
         "infrastructure": 0.553771016961996
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 74.82227415355311,
         "infrastructure": 22.31147144802051
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.5517406210582408
     },
     "04005": {
       "name": "Coconino County",
@@ -1854,24 +1855,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5066666666666667,
-        "water_stress": null,
+        "water_stress": 0.5600100407628814,
         "infrastructure": 0.9271236542512977
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 435,
-        "water_stress": null,
+        "water_stress": 43.017977567474475,
         "infrastructure": 3.6438546156084866
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-AZPS"
+        "carbon_intensity": "US-SW-AZPS",
+        "water_stress": "US-SW-AZPS"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-AZPS: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.712252431588249
     },
     "04007": {
       "name": "Gila County",
@@ -1879,24 +1878,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.7322744275785931,
         "infrastructure": 0.9881139829189913
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 26.25706346111957,
         "infrastructure": 0.5943406378375251
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7851115650045548
     },
     "04009": {
       "name": "Graham County",
@@ -1904,24 +1901,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.6616879016878682,
         "infrastructure": 0.4592141551727544
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 33.12496413049073,
         "infrastructure": 27.039310730401496
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6352399765953144
     },
     "04011": {
       "name": "Greenlee County",
@@ -1929,24 +1924,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.7197413082788393,
         "infrastructure": 0.6952941850015226
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 27.47650608620842,
         "infrastructure": 15.235318744098933
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7087733357002493
     },
     "04012": {
       "name": "La Paz County",
@@ -1954,24 +1947,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5066666666666667,
-        "water_stress": null,
+        "water_stress": 0.1365580922807241,
         "infrastructure": 0.6571311710783491
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 435,
-        "water_stress": null,
+        "water_stress": 84.21884251625173,
         "infrastructure": 17.143467903725146
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-AZPS"
+        "carbon_intensity": "US-SW-AZPS",
+        "water_stress": "US-SW-AZPS"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-AZPS: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.5388913236744725
     },
     "04013": {
       "name": "Maricopa County",
@@ -2048,24 +2039,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5066666666666667,
-        "water_stress": null,
+        "water_stress": 0.1365580922807241,
         "infrastructure": 0.40413610772666747
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 435,
-        "water_stress": null,
+        "water_stress": 84.21884251625173,
         "infrastructure": 29.79321088513444
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-AZPS"
+        "carbon_intensity": "US-SW-AZPS",
+        "water_stress": "US-SW-AZPS"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-AZPS: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.4756425578365521
     },
     "04021": {
       "name": "Pinal County",
@@ -2073,24 +2062,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5066666666666667,
-        "water_stress": null,
+        "water_stress": 0.1365580922807241,
         "infrastructure": 0.9171223843355604
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 435,
-        "water_stress": null,
+        "water_stress": 84.21884251625173,
         "infrastructure": 4.143917708720767
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-AZPS"
+        "carbon_intensity": "US-SW-AZPS",
+        "water_stress": "US-SW-AZPS"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-AZPS: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6038891269887753
     },
     "04023": {
       "name": "Santa Cruz County",
@@ -2098,24 +2085,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.5297629336287594,
         "infrastructure": 0.7249858570076576
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 45.96094897330016,
         "infrastructure": 13.750736339248556
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.668701660039263
     },
     "04025": {
       "name": "Yavapai County",
@@ -2123,24 +2108,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5066666666666667,
-        "water_stress": null,
+        "water_stress": 0.6132408145594809,
         "infrastructure": 0.8689258384642279
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 435,
-        "water_stress": null,
+        "water_stress": 37.83875019545775,
         "infrastructure": 6.553743061781378
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-AZPS"
+        "carbon_intensity": "US-SW-AZPS",
+        "water_stress": "US-SW-AZPS"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-AZPS: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7110106710906314
     },
     "04027": {
       "name": "Yuma County",
@@ -2148,24 +2131,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.23313361775033228,
         "infrastructure": 0.9956169078679868
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 74.82227415355311,
         "infrastructure": 0.21919469247310905
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6622020937847385
     },
     "05001": {
       "name": "Arkansas County",
@@ -3898,24 +3879,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7198438816060487,
         "infrastructure": 0.9221144257492783
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.466525946037017,
         "infrastructure": 3.8943158390261705
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8155596766785635
     },
     "06003": {
       "name": "Alpine County",
@@ -3923,24 +3902,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7307705362736896,
         "infrastructure": 0.3106641307979706
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.40338849935133,
         "infrastructure": 34.4668059681682
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6654287666076468
     },
     "06005": {
       "name": "Amador County",
@@ -3948,24 +3925,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7322060810663417,
         "infrastructure": 0.8862430794466496
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.263713413802723,
         "infrastructure": 5.687881709893042
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8096823899679796
     },
     "06007": {
       "name": "Butte County",
@@ -3973,24 +3948,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9407154057196118
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 2.964267589428588
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6953552692766215
     },
     "06009": {
       "name": "Calaveras County",
@@ -3998,24 +3971,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7318356605736822,
         "infrastructure": 0.7766921282717104
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.299754444543094,
         "infrastructure": 11.165424857861701
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7822020470510799
     },
     "06011": {
       "name": "Colusa County",
@@ -4023,24 +3994,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9822345189890036
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 0.8883135976159
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7057350475939694
     },
     "06013": {
       "name": "Contra Costa County",
@@ -4048,24 +4017,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7262793346551072,
         "infrastructure": 0.9467503841607697
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.84037170844559,
         "infrastructure": 2.6625189103530813
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.823327529543701
     },
     "06015": {
       "name": "Del Norte County",
@@ -4096,24 +4063,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7323608834525146,
         "infrastructure": 0.8768103620668412
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.24865151072417,
         "infrastructure": 6.159517199100141
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8073629112195707
     },
     "06019": {
       "name": "Fresno County",
@@ -4121,24 +4086,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7221120194141921,
         "infrastructure": 0.9572447695574985
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.24584154523666,
         "infrastructure": 2.1378000630452125
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8249092970826544
     },
     "06021": {
       "name": "Glenn County",
@@ -4146,24 +4109,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7030093279362702,
         "infrastructure": 0.805714408399293
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 29.104487879398427,
         "infrastructure": 9.714312019987656
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7822510339236226
     },
     "06023": {
       "name": "Humboldt County",
@@ -4171,24 +4132,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7334546073539218,
         "infrastructure": 0.8984176047542428
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.142234782888465,
         "infrastructure": 5.079155934688335
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.813038152866773
     },
     "06025": {
       "name": "Imperial County",
@@ -4196,24 +4155,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.4,
-        "water_stress": null,
+        "water_stress": 0.011241664547543832,
         "infrastructure": 0.9426679994298987
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 523,
-        "water_stress": null,
+        "water_stress": 96.4118321421231,
         "infrastructure": 2.8666379825302464
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-CAL-IID"
+        "carbon_intensity": "US-CAL-IID",
+        "water_stress": "US-CAL-IID"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.5522797571623982
     },
     "06027": {
       "name": "Inyo County",
@@ -4221,24 +4178,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7228835094133921,
         "infrastructure": 0.0
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.17077740778186,
         "infrastructure": 54.381601625900906
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.5857909771930798
     },
     "06029": {
       "name": "Kern County",
@@ -4246,24 +4201,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.7496280040748334
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 12.518629978040416
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6475834188654269
     },
     "06031": {
       "name": "Kings County",
@@ -4271,24 +4224,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.6939400481551424
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 15.30302553189722
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6336614298855041
     },
     "06033": {
       "name": "Lake County",
@@ -4296,24 +4247,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.731704580573423,
         "infrastructure": 0.9594636725854953
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.31250821603363,
         "infrastructure": 2.0268550009836215
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8278621631294614
     },
     "06035": {
       "name": "Lassen County",
@@ -4344,24 +4293,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7275919671180667,
         "infrastructure": 0.8967818958697662
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.712655699515587,
         "infrastructure": 5.160941313054688
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.81116356558669
     },
     "06039": {
       "name": "Madera County",
@@ -4369,24 +4316,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.8700900866071211
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 6.495530701512085
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6776989394984988
     },
     "06041": {
       "name": "Marin County",
@@ -4394,24 +4339,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7321049363348177,
         "infrastructure": 0.7194722176794116
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.27355455502012,
         "infrastructure": 14.026418083668801
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7679643883432891
     },
     "06043": {
       "name": "Mariposa County",
@@ -4419,24 +4362,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.73147746400755,
         "infrastructure": 0.4211344219132091
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.334606116377962,
         "infrastructure": 28.943295860199363
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6932230713199216
     },
     "06045": {
       "name": "Mendocino County",
@@ -4444,24 +4385,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7331070042790122,
         "infrastructure": 0.46270182681739425
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.176055733285473,
         "infrastructure": 26.864927288591346
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7040223076138333
     },
     "06047": {
       "name": "Merced County",
@@ -4469,24 +4408,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.7641183558205666
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 11.794112974169314
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6512060068018602
     },
     "06049": {
       "name": "Modoc County",
@@ -4517,24 +4454,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7292936400350752,
         "infrastructure": 0.6621701257652234
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.547086981997648,
         "infrastructure": 16.891520372261564
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7529360412898064
     },
     "06053": {
       "name": "Monterey County",
@@ -4542,24 +4477,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7280567703829539,
         "infrastructure": 0.80865557994088
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.667431450074737,
         "infrastructure": 9.567253561326774
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7892481874206903
     },
     "06055": {
       "name": "Napa County",
@@ -4567,24 +4500,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7312871196948815,
         "infrastructure": 0.9900466276848028
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.35312616416174,
         "infrastructure": 0.49770847735976426
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8354035366846528
     },
     "06057": {
       "name": "Nevada County",
@@ -4592,24 +4523,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7327365936953515,
         "infrastructure": 0.9114350710184279
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.212095799903885,
         "infrastructure": 4.428283145592811
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8161130160181767
     },
     "06059": {
       "name": "Orange County",
@@ -4617,24 +4546,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9541502388184164
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 2.2925264754062544
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6987139775513227
     },
     "06061": {
       "name": "Placer County",
@@ -4642,24 +4569,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7326910352128373,
         "infrastructure": 0.8658528362337635
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.216528531627223,
         "infrastructure": 6.707393049578318
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.804706067701382
     },
     "06063": {
       "name": "Plumas County",
@@ -4667,24 +4592,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7302657119429102,
         "infrastructure": 0.4440482367630229
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.452506703081067,
         "infrastructure": 27.797606040272616
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.698648587016215
     },
     "06065": {
       "name": "Riverside County",
@@ -4692,24 +4615,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.4,
-        "water_stress": null,
+        "water_stress": 0.011241664547543832,
         "infrastructure": 0.8629057447573361
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 523,
-        "water_stress": null,
+        "water_stress": 96.4118321421231,
         "infrastructure": 6.85474750474288
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-CAL-IID"
+        "carbon_intensity": "US-CAL-IID",
+        "water_stress": "US-CAL-IID"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.5323391934942575
     },
     "06067": {
       "name": "Sacramento County",
@@ -4740,24 +4661,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7165001726175902,
         "infrastructure": 0.8718869259851402
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.79186085819246,
         "infrastructure": 6.405688804956103
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8021668744904143
     },
     "06071": {
       "name": "San Bernardino County",
@@ -4765,24 +4684,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7235054322368628,
         "infrastructure": 0.8693574652415794
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.110265799911755,
         "infrastructure": 6.532161740292115
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8032858242093424
     },
     "06073": {
       "name": "San Diego County",
@@ -4790,24 +4707,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.693947041961132,
         "infrastructure": 0.6389638209815793
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 29.986226697526927,
         "infrastructure": 18.05183467710349
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7382978155754096
     },
     "06075": {
       "name": "San Francisco County",
@@ -4815,24 +4730,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7246515881841026,
         "infrastructure": 0.9460340398343567
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.998747559030516,
         "infrastructure": 2.698336097832026
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8227415068443465
     },
     "06077": {
       "name": "San Joaquin County",
@@ -4840,24 +4753,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9671563029113592
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 1.6422237944137654
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7019654935745584
     },
     "06079": {
       "name": "San Luis Obispo County",
@@ -4865,24 +4776,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7278223054046113,
         "infrastructure": 0.9559530621668806
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.69024433343148,
         "infrastructure": 2.2023853805689457
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8260139417326047
     },
     "06081": {
       "name": "San Mateo County",
@@ -4890,24 +4799,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7294592947621564,
         "infrastructure": 0.9548924433363958
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.530969172024015,
         "infrastructure": 2.2554162793901833
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8261580343643697
     },
     "06083": {
       "name": "Santa Barbara County",
@@ -4915,24 +4822,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7202856334328995,
         "infrastructure": 0.7851231412646439
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.42354454655547,
         "infrastructure": 10.743874547667394
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7814222935141176
     },
     "06085": {
       "name": "Santa Clara County",
@@ -4940,24 +4845,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7228897887721301,
         "infrastructure": 0.9407555305384114
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.170166441148545,
         "infrastructure": 2.9622613501041233
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8209814296673671
     },
     "06087": {
       "name": "Santa Cruz County",
@@ -4965,24 +4868,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7284184832128708,
         "infrastructure": 0.9548945836738667
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.632237654157482,
         "infrastructure": 2.255309262602812
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8258983665614161
     },
     "06089": {
       "name": "Shasta County",
@@ -5013,24 +4914,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7322806531389346,
         "infrastructure": 0.4358749189031188
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.256457728941974,
         "infrastructure": 28.20627160419087
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6971089928502451
     },
     "06093": {
       "name": "Siskiyou County",
@@ -5061,24 +4960,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9363727455230278
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 3.1814004244120953
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6942696042274755
     },
     "06097": {
       "name": "Sonoma County",
@@ -5086,24 +4983,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7326924573476562,
         "infrastructure": 0.7793282413839692
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.21639016130014,
         "infrastructure": 11.033619308384862
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7830752745226381
     },
     "06099": {
       "name": "Stanislaus County",
@@ -5134,24 +5029,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.22042527202794718,
         "infrastructure": 0.9927463206162238
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 76.05876589177078,
         "infrastructure": 0.3627239394846842
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7083629980007745
     },
     "06103": {
       "name": "Tehama County",
@@ -5159,24 +5052,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.731053965188452,
         "infrastructure": 0.9461492472123307
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.375811541725895,
         "infrastructure": 2.6925757335718425
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8243709029399274
     },
     "06105": {
       "name": "Trinity County",
@@ -5207,24 +5098,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7272770810107382,
         "infrastructure": 0.7067944858547324
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.74329336697417,
         "infrastructure": 14.660304164467545
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7635879915560994
     },
     "06109": {
       "name": "Tuolumne County",
@@ -5232,24 +5121,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.730740442603579,
         "infrastructure": 0.657474432213551
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.406316541700615,
         "infrastructure": 17.12630486078555
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7521238185440142
     },
     "06111": {
       "name": "Ventura County",
@@ -5257,24 +5144,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7189956434791632,
         "infrastructure": 0.8270074149519397
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.549057493324696,
         "infrastructure": 8.649662549661716
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7915708644475075
     },
     "06113": {
       "name": "Yolo County",
@@ -5282,24 +5167,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.7211728766402284,
         "infrastructure": 0.9812729836841239
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 27.337217897940647,
         "infrastructure": 0.936390324146221
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8306815649208198
     },
     "06115": {
       "name": "Yuba County",
@@ -5307,24 +5190,22 @@
       "scores": {
         "biodiversity": 0.9051288842074118,
         "carbon_intensity": 0.7151515151515152,
-        "water_stress": null,
+        "water_stress": 0.732354779733041,
         "infrastructure": 0.9193443703981398
       },
       "raw": {
         "biodiversity": 0.018323721075293106,
         "carbon_intensity": 263,
-        "water_stress": null,
+        "water_stress": 26.249245388075813,
         "infrastructure": 4.032818495054166
       },
       "assignments": {
         "biodiversity": "CAMX",
-        "carbon_intensity": "US-CAL-CISO"
+        "carbon_intensity": "US-CAL-CISO",
+        "water_stress": "US-CAL-CISO"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-CAL-CISO: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.8179948873725269
     },
     "08001": {
       "name": "Adams County",
@@ -41638,24 +41519,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.7364487857550056,
         "infrastructure": 0.32491201473150483
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 25.85090836349709,
         "infrastructure": 33.75441234514472
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6203546625017864
     },
     "35041": {
       "name": "Roosevelt County",
@@ -41686,24 +41565,22 @@
       "scores": {
         "biodiversity": 0.8552093646721501,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.6944953024182802,
         "infrastructure": 0.7350235270058911
       },
       "raw": {
         "biodiversity": 0.02477558547259995,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 29.93288226226648,
         "infrastructure": 13.248853243477019
       },
       "assignments": {
         "biodiversity": "AZNM",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.7123941697362015
     },
     "35045": {
       "name": "San Juan County",
@@ -64027,24 +63904,22 @@
       "scores": {
         "biodiversity": 0.7048638687701813,
         "carbon_intensity": 0.5648484848484848,
-        "water_stress": null,
+        "water_stress": 0.7204507341859131,
         "infrastructure": 0.562454882623894
       },
       "raw": {
         "biodiversity": 0.044207037564605124,
         "carbon_intensity": 387,
-        "water_stress": null,
+        "water_stress": 27.407480636937777,
         "infrastructure": 21.877278514558405
       },
       "assignments": {
         "biodiversity": "NWPP",
-        "carbon_intensity": "US-SW-WALC"
+        "carbon_intensity": "US-SW-WALC",
+        "water_stress": "US-SW-WALC"
       },
-      "missing": {
-        "water_stress": "grid not calculable: US-SW-WALC: US-CAL-IID: missing source-zone water or electricity data"
-      },
-      "complete": false,
-      "baseline_total": null
+      "complete": true,
+      "baseline_total": 0.6381544926071183
     },
     "49027": {
       "name": "Millard County",

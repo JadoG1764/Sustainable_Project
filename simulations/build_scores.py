@@ -7,6 +7,13 @@ them afterwards.
 
 Usage: python simulations/build_scores.py [--data-dir PATH] [--output PATH]
                                           [--allow-unresolved true|false]
+                                          [--cooling-estimates PATH|none]
+
+By default, plants listed in lookups/cooling_water_estimates.csv use estimated
+annual cooling water (scripts/estimate_cooling_water.py). This covers El Centro
+(389), the only cooling plant of Imperial Irrigation District, whose blank EIA
+months otherwise leave 64 CA/AZ/NM/UT counties on CISO, WALC and AZPS unscored.
+Pass --cooling-estimates none for reported data only.
 Output: simulations/results/county_scores.json (by default)
 """
 
@@ -93,7 +100,7 @@ def infrastructure_scores(counties, data_dir):
     return results, {}
 
 
-def water_scores(counties, data_dir, allow_unresolved):
+def water_scores(counties, data_dir, allow_unresolved, cooling_estimates=None):
     """Water score per 2020 county: grid stress once per zone, normalized over calculable counties."""
     paths = {
         "cooling": data_dir / "raw/eia_cooling_water/Cooling_Boiler_Generator_Data_Summary_2023.xlsx",
@@ -117,7 +124,8 @@ def water_scores(counties, data_dir, allow_unresolved):
         try:
             local, _, skipped = water.local_water(water.required_zones(zone, flows), flows, aware, paths["plants"], paths["cooling"],
                                                   paths["plant_counties"], counties, zones,
-                                                  allow_unresolved, cache)
+                                                  allow_unresolved, cache,
+                                                  cooling_estimates_path=cooling_estimates)
             grid = water.grid_stress(zone, flows, local)["grid_water_stress"]
         except (ValueError, KeyError) as error:
             message = f"{zone}: {error}" if not str(error).startswith(zone) else str(error)
@@ -135,7 +143,8 @@ def water_scores(counties, data_dir, allow_unresolved):
     return results, errors, sorted(int(code) for code in ignored)
 
 
-def build(data_dir, allow_unresolved=True, weights_path=DEFAULT_WEIGHTS):
+def build(data_dir, allow_unresolved=True, weights_path=DEFAULT_WEIGHTS,
+          cooling_estimates=water.DEFAULT_COOLING_ESTIMATES):
     """Return the county score table and its metadata."""
     weights = load_weights(weights_path)
     total_weight = sum(weights.values())
@@ -149,7 +158,7 @@ def build(data_dir, allow_unresolved=True, weights_path=DEFAULT_WEIGHTS):
     log("Scoring infrastructure...")
     infra_res, infra_err = infrastructure_scores(counties_2023, data_dir)
     log("Scoring water stress (this is the slow step)...")
-    water_res, water_err, ignored = water_scores(counties_2020, data_dir, allow_unresolved)
+    water_res, water_err, ignored = water_scores(counties_2020, data_dir, allow_unresolved, cooling_estimates)
 
     per_metric = {
         "biodiversity": (bio_res, bio_err, set(counties_2023.GEOID), "2023"),
@@ -188,6 +197,8 @@ def build(data_dir, allow_unresolved=True, weights_path=DEFAULT_WEIGHTS):
         "baseline_weights": weights,
         "water_allow_unresolved": allow_unresolved,
         "water_ignored_unresolved_plant_codes": ignored,
+        "water_estimated_cooling_mgal": ({str(k): v for k, v in water.load_cooling_estimates(cooling_estimates).items()}
+                                         if cooling_estimates is not None else {}),
         "raw_units": {"biodiversity": "OBI, species·yr per facility operating year",
                       "carbon_intensity": "gCO2eq/kWh (lifecycle, consumption-based, 2023)",
                       "water_stress": "AWARE-US factor, 50% site + 50% grid",
@@ -206,9 +217,13 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--allow-unresolved", type=str.lower, choices=["true", "false"], default="true",
                         help="Water: omit unresolved plants instead of failing their grids (default: true)")
+    parser.add_argument("--cooling-estimates", default=str(water.DEFAULT_COOLING_ESTIMATES), metavar="PATH",
+                        help="Water: estimated cooling consumption for incompletely reported plants "
+                             "(default: lookups/cooling_water_estimates.csv; 'none' to disable)")
     args = parser.parse_args(argv)
+    estimates = None if args.cooling_estimates.lower() == "none" else Path(args.cooling_estimates)
     try:
-        result = build(args.data_dir, args.allow_unresolved == "true")
+        result = build(args.data_dir, args.allow_unresolved == "true", cooling_estimates=estimates)
     except METRIC_ERRORS as error:
         parser.exit(2, f"error: {error}\n")
     args.output.parent.mkdir(parents=True, exist_ok=True)

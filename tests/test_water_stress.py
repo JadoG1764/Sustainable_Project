@@ -443,6 +443,18 @@ class WaterStressTests(unittest.TestCase):
         self.assertEqual(ignored, [2])
         with self.assertRaisesRegex(ValueError, "US-TEST-B"):
             ws.grid_stress("US-TEST-A", flows, local)
+        # An explicit estimate replaces the incomplete plant's records, even in strict mode.
+        estimates = self.data / "estimates.csv"
+        estimates.write_text("plant_code,annual_mgal,method,source\n2,30,peer median,EIA\n")
+        local, _, ignored = ws.local_water({"US-TEST-A", "US-TEST-B"}, *args,
+                                           cooling_estimates_path=estimates)
+        self.assertEqual(ignored, [])
+        self.assertEqual(local["US-TEST-B"]["water"], 30)
+        self.assertEqual(local["US-TEST-A"]["water"], 12)
+        for body in ["2,30,peer median,EIA\n2,30,peer median,EIA\n", "2,30, ,EIA\n", "2,-1,peer median,EIA\n"]:
+            estimates.write_text("plant_code,annual_mgal,method,source\n" + body)
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                ws.load_cooling_estimates(estimates)
 
     def test_power_loading_records_possibly_thermal_generation(self):
         path = self.data / "power.json"

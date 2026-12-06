@@ -70,12 +70,12 @@ def load_counties(data_dir, data):
     return counties, states
 
 
-def draw_map(ax, counties, states, column, norm, legend_label=None):
+def draw_map(ax, counties, states, column, norm, legend_label=None, state_color="white", state_width=0.6):
     has = counties[column].notna()
     if (~has).any():
         counties[~has].plot(ax=ax, color=NO_DATA, linewidth=0, hatch="////", edgecolor="#bdbdbd")
     counties[has].plot(ax=ax, column=column, cmap=GOOD_BAD, norm=norm, linewidth=0.05, edgecolor="white")
-    states.boundary.plot(ax=ax, color="white", linewidth=0.6)
+    states.boundary.plot(ax=ax, color=state_color, linewidth=state_width)
     ax.set_axis_off()
     sm = plt.cm.ScalarMappable(norm=norm, cmap=GOOD_BAD)
     return sm
@@ -100,7 +100,7 @@ def fig_us_heatmap(counties, states, analysis):
     ax.annotate("Top 5 (equal weights):\n" + "\n".join(f"{c['rank']}. {short(c)}" for c in top),
                 xy=(0.985, 0.02), xycoords="axes fraction", ha="right", va="bottom", fontsize=9,
                 bbox=dict(boxstyle="round,pad=0.4", fc="white", ec=GRID))
-    ax.legend(handles=[Patch(fc=NO_DATA, ec="#bdbdbd", hatch="////", label="Missing a metric (99 counties)")],
+    ax.legend(handles=[Patch(fc=NO_DATA, ec="#bdbdbd", hatch="////", label=f"Missing a metric ({analysis['metadata']['counties_excluded_incomplete']} counties)")],
               loc="lower left", frameon=False, fontsize=9)
     ax.set_title("Where to site a sustainable datacenter: combined county score")
     save(fig, "01_us_combined_score_map.png")
@@ -113,7 +113,8 @@ def fig_metric_maps(counties, states, metrics):
         center = float(values.median())
         center = min(max(center, values.min() + 1e-6), values.max() - 1e-6)
         norm = TwoSlopeNorm(vcenter=center, vmin=float(values.min()), vmax=float(values.max()))
-        sm = draw_map(ax, counties, states, metric, norm)
+        # Black state lines keep borders readable where counties sit at the (light gray) median.
+        sm = draw_map(ax, counties, states, metric, norm, state_color=TEXT, state_width=0.5)
         bar = fig.colorbar(sm, ax=ax, orientation="horizontal", fraction=0.04, pad=0.01, aspect=40)
         bar.outline.set_visible(False)
         bar.ax.tick_params(labelsize=8)
@@ -180,7 +181,7 @@ def draw_corr_panel(ax, matrix, labels, metrics, title, show_labels):
 def fig_weight_correlation(metrics, fips, scores, weights, analysis, data):
     index = {f: i for i, f in enumerate(fips)}
     focus = focus_counties(analysis)
-    labels = [short(data["counties"][f]) for f in focus] + ["All 3,018 counties (median)"]
+    labels = [short(data["counties"][f]) for f in focus] + [f"All {len(fips):,} counties (median)"]
     panels = []
     for r in (weight_total_correlation(scores, weights), weight_rank_correlation(scores, weights)):
         panels.append(np.array([r[index[f]] for f in focus] + [np.nanmedian(r, axis=0)]))

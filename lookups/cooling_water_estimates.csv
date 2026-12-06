@@ -1,0 +1,2 @@
+plant_code,plant_name,state,annual_mgal,gal_per_mwh,net_generation_mwh,method,peer_plants,source
+389,El Centro,CA,261.724,240.79,1086938.0,median of 18 GAS closed-cooling plants within 400 km,117 141 358 408 8068 55124 55129 55177 55282 55306 55372 55455 55481 55518 55656 55985 56046 60768,"EIA 2023 Cooling Summary consumption; eGRID2023 PLNT23 PLNGENAN, LAT/LON, PLFUELCT"
